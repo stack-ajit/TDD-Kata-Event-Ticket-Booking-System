@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Environment files (secrets). .env.example is committed.
+.env
+.env.*
+!.env.example
+
+# Test and coverage output (curated reports are copied into docs/test-report/)
+coverage/
+backend/coverage/
+frontend/coverage/
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Assessment brief and working design notes stay local
+*.pdf
+Event Ticket Booking System design phase.md

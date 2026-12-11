@@ -1,0 +1,89 @@
+# Event Ticket Booking System
+
+A full-stack event ticket booking application built for the Incubyte TDD Kata. Customers browse
+and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
+and delete events and add seats.
+
+> **Status: Phase 0 (project setup).** Tooling and the local database are in place. No
+> application features exist yet. This README grows with each phase, and every section below
+> marked _pending_ will be filled with real results, not placeholders.
+
+## Tech stack
+
+| Layer    | Choice                                                                      |
+| -------- | --------------------------------------------------------------------------- |
+| Backend  | Node.js, TypeScript, Express                                                |
+| Database | PostgreSQL 16 (Docker), Prisma                                              |
+| Auth     | JWT, bcrypt password hashing                                                |
+| Frontend | React, TypeScript, Vite, Tailwind CSS                                       |
+| Testing  | Vitest, Supertest, React Testing Library, real PostgreSQL integration tests |
+| API docs | OpenAPI 3 with Swagger UI                                                   |
+
+## Repository layout
+
+```
+backend/     Express API (src/), tests (tests/unit, tests/integration), tooling config
+frontend/    React single-page app (added in Phase 10)
+docker/      Database init script (creates the test database)
+docs/        Screenshots and test reports
+prompts/     Complete, unedited AI chat history, as exported
+```
+
+## Running locally
+
+### Prerequisites
+
+- Node.js 22.12 or newer
+- Docker Desktop (for PostgreSQL)
+
+### 1. Start PostgreSQL
+
+```bash
+docker compose up -d
+```
+
+This starts PostgreSQL 16 on port 5432 with two databases: `ticketing` for development and
+`ticketing_test` for integration tests.
+
+### 2. Backend
+
+```bash
+cd backend
+cp .env.example .env    # Windows PowerShell: Copy-Item .env.example .env
+npm install
+npm test
+```
+
+| Command                    | What it does                                    |
+| -------------------------- | ----------------------------------------------- |
+| `npm run dev`              | Start the API with reload (from Phase 1)        |
+| `npm test`                 | Run all tests once                              |
+| `npm run test:unit`        | Unit tests only                                 |
+| `npm run test:integration` | Integration tests against PostgreSQL            |
+| `npm run test:coverage`    | Tests with HTML coverage and a JUnit XML report |
+| `npm run typecheck`        | TypeScript type check                           |
+| `npm run lint`             | ESLint                                          |
+| `npm run format:check`     | Prettier check                                  |
+
+### 3. Frontend
+
+_Pending (Phase 10)._
+
+## API documentation
+
+_Pending (Phase 9)._ Swagger UI will be served at `http://localhost:4000/api/docs`.
+
+## Test report
+
+_Pending._ Reports from real test runs will be committed to `docs/test-report/` and summarised
+here.
+
+## Screenshots
+
+_Pending._
+
+## My AI Usage
+
+_Pending, written as the project progresses._ This section will cover which AI tools were used,
+how each was used, and a reflection on how AI affected the workflow. The complete chat history is
+in [`prompts/`](prompts/).
