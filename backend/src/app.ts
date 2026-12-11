@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { errorHandler } from './middleware/error-handler.js';
 
 /**
  * Builds the Express application without starting a server.
@@ -6,6 +7,8 @@ import express, { type Express } from 'express';
  */
 export function createApp(): Express {
   const app = express();
+
+  app.use(express.json({ limit: '10kb' }));
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
@@ -20,6 +23,8 @@ export function createApp(): Express {
       },
     });
   });
+
+  app.use(errorHandler);
 
   return app;
 }
