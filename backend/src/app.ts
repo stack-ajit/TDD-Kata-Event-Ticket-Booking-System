@@ -1,5 +1,6 @@
 import express, { type Express } from 'express';
 import { errorHandler } from './middleware/error-handler.js';
+import { notFound } from './middleware/not-found.js';
 
 /**
  * Builds the Express application without starting a server.
@@ -14,15 +15,7 @@ export function createApp(): Express {
     res.status(200).json({ status: 'ok' });
   });
 
-  app.use((req, res) => {
-    res.status(404).json({
-      error: {
-        code: 'NOT_FOUND',
-        message: `Route ${req.method} ${req.originalUrl} not found.`,
-        details: [],
-      },
-    });
-  });
+  app.use(notFound);
 
   app.use(errorHandler);
 
