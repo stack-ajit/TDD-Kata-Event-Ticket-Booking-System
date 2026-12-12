@@ -1030,6 +1030,10 @@ components:
     RateLimited:
       description: '`RATE_LIMITED`: too many requests to /api/auth from this IP address.'
       headers:
+        Retry-After:
+          description: Seconds to wait before trying again.
+          schema:
+            type: integer
         RateLimit:
           description: Remaining requests and seconds until the window resets (IETF draft 8).
           schema:

@@ -4,13 +4,13 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 8 of 12 complete; the backend API is feature-complete.** Users can register,
-> log in, list and search upcoming events, book tickets, see their bookings and cancel them;
-> admins can also create, edit and delete events and add seats. Everything sits behind the
-> security layer (token checks, admin-only checks, security headers, CORS, rate limiting).
-> OpenAPI docs come in Phase 9 and the frontend in Phases 10 to 12. This README grows with
-> each phase, and every section below marked _pending_ will be filled with real results, not
-> placeholders.
+> **Status: Phase 9 of 12 complete; the backend API is feature-complete and documented.**
+> Users can register, log in, list and search upcoming events, book tickets, see their bookings
+> and cancel them; admins can also create, edit and delete events and add seats. Everything
+> sits behind the security layer (token checks, admin-only checks, security headers, CORS,
+> rate limiting). Interactive OpenAPI docs are served at `/api/docs`. The frontend comes in
+> Phases 10 to 12. This README grows with each phase, and every section below marked _pending_
+> will be filled with real results, not placeholders.
 
 ## Tech stack
 
@@ -81,7 +81,29 @@ _Pending (Phase 10)._
 
 ## API documentation
 
-Full OpenAPI docs are pending (Phase 9). Endpoints available so far:
+With the API running, open **http://localhost:4000/api/docs** for Swagger UI. The raw
+OpenAPI 3.1 document is at `http://localhost:4000/api/docs/openapi.yaml`, and its source is
+[`backend/openapi.yaml`](backend/openapi.yaml). It describes every endpoint with its
+authentication, admin-only marker (`x-required-role: admin`), request limits, response schemas
+and every error response. To try a protected endpoint, log in, copy the `token`, and paste it
+into **Authorize**.
+
+**The docs are public on purpose.** They show the API contract (paths, fields, limits, error
+codes), not data: every real endpoint still needs its token and role. They are on by default,
+in production too. Set `DOCS_ENABLED=false` in `.env` to turn them off; then both URLs answer
+the normal `404 NOT_FOUND`. The value must be exactly `true` or `false`; anything else stops the
+server at startup.
+
+The docs keep the same security headers and Content-Security-Policy as every other route.
+Swagger UI loads only same-origin scripts, so no CSP exception was needed.
+
+Tests keep the document honest: it must validate as OpenAPI 3.1; the routes in the YAML and in
+Express must match both ways; every error code the backend sends must be listed (and no
+others); the documented limits must equal the constants in code; `401` and `403` must happen
+exactly where the document says; and real responses across the whole booking lifecycle are
+checked against the documented schemas.
+
+Summary of the endpoints:
 
 | Method | Path                        | Body                        | Success                   |
 | ------ | --------------------------- | --------------------------- | ------------------------- |
@@ -149,7 +171,11 @@ Event errors: `400 VALIDATION_ERROR` (with field details, including a malformed 
 `409 SEAT_LIMIT_EXCEEDED`. Booking errors add `409 ALREADY_CANCELLED` and `403 FORBIDDEN`
 (cancelling someone else's booking).
 
-Errors always use `{ "error": { "code", "message", "details" } }`. Swagger UI will be served at `http://localhost:4000/api/docs`.
+Errors always use `{ "error": { "code", "message", "details" } }`.
+
+**Request bodies** are JSON, at most 10 KB, in UTF-8. A larger body is a
+`413 PAYLOAD_TOO_LARGE`; a JSON body that declares another charset is a
+`415 UNSUPPORTED_MEDIA_TYPE`. A body that is not valid JSON is a `400 VALIDATION_ERROR`.
 
 ### Security
 
