@@ -1,5 +1,5 @@
 import { AppError } from '../../errors/app-error.js';
-import { eventNotFound } from '../events/event.service.js';
+import { eventNotFound, eventStarted } from '../events/event.service.js';
 import type { BookingRecord, BookingRepository } from './booking.repository.js';
 
 /** The booking as the API returns it. */
@@ -83,7 +83,7 @@ export function createBookingService({
         case 'already_cancelled':
           throw new AppError(409, 'ALREADY_CANCELLED', 'This booking is already cancelled.');
         case 'started':
-          throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
+          throw eventStarted();
       }
     },
 
@@ -95,7 +95,7 @@ export function createBookingService({
         case 'not_found':
           throw eventNotFound();
         case 'started':
-          throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
+          throw eventStarted();
         case 'insufficient_seats':
           throw new AppError(409, 'INSUFFICIENT_SEATS', seatsLeftMessage(result.seatsAvailable));
         case 'unknown_user':

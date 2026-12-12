@@ -83,14 +83,21 @@ export const eventIdParamsSchema = z.object({
   id: z.uuid({ error: 'Event id must be a UUID.' }),
 });
 
-/** POST /api/events/:id/add-seats body: same strictness as booking tickets. */
-export const addSeatsSchema = z.strictObject({
-  seats: z
-    .number({ error: 'Seats must be a whole number.' })
-    .int({ error: 'Seats must be a whole number.' })
-    .min(1, { error: 'Seats must be at least 1.' })
-    .max(EVENT_LIMITS.maxSeats, { error: `Seats must be at most ${EVENT_LIMITS.maxSeats}.` }),
-});
+/**
+ * A count of seats or tickets: a real JSON integer from 1 to the seat limit.
+ * "2", 2.5, 0, negatives and null are all rejected. Shared by add-seats and
+ * booking so both apply exactly the same rules.
+ */
+export function seatCount(label: string) {
+  return z
+    .number({ error: `${label} must be a whole number.` })
+    .int({ error: `${label} must be a whole number.` })
+    .min(1, { error: `${label} must be at least 1.` })
+    .max(EVENT_LIMITS.maxSeats, { error: `${label} must be at most ${EVENT_LIMITS.maxSeats}.` });
+}
+
+/** POST /api/events/:id/add-seats body. */
+export const addSeatsSchema = z.strictObject({ seats: seatCount('Seats') });
 
 /** Treats a missing or blank query value as "no filter" (the search form sends empty boxes). */
 function optionalFilter<T extends z.ZodType>(schema: T) {

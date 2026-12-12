@@ -76,7 +76,7 @@ export function createEventService({
         case 'not_found':
           throw eventNotFound();
         case 'started':
-          throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
+          throw eventStarted();
         case 'limit_exceeded':
           throw new AppError(409, 'SEAT_LIMIT_EXCEEDED', seatLimitMessage(result.room));
       }
@@ -110,6 +110,11 @@ async function withUniqueCode<T>(write: () => Promise<T>): Promise<T> {
     }
     throw error;
   }
+}
+
+/** 409 for booking, cancelling or adding seats once the event has started. */
+export function eventStarted(): AppError {
+  return new AppError(409, 'EVENT_STARTED', 'This event has already started.');
 }
 
 /** 404 for an event id that does not exist; shared with the bookings module. */
