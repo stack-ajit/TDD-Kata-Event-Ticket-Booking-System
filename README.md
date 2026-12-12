@@ -4,11 +4,12 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 6 of 12 complete.** Users can register, log in, list upcoming events and
-> search them; admins can create, edit and delete events. Everything sits behind the security
-> layer (token checks, admin-only checks, security headers, CORS, rate limiting). Booking does
-> not exist yet. This README grows with each phase, and every section below
-> marked _pending_ will be filled with real results, not placeholders.
+> **Status: Phase 7 of 12 complete.** Users can register, log in, list and search upcoming
+> events, and book tickets; admins can create, edit and delete events. Everything sits behind
+> the security layer (token checks, admin-only checks, security headers, CORS, rate limiting).
+> Viewing and cancelling bookings and adding seats come in Phase 8. This README grows with
+> each phase, and every section below marked _pending_ will be filled with real results, not
+> placeholders.
 
 ## Tech stack
 
@@ -81,16 +82,17 @@ _Pending (Phase 10)._
 
 Full OpenAPI docs are pending (Phase 9). Endpoints available so far:
 
-| Method | Path                 | Body                        | Success                 |
-| ------ | -------------------- | --------------------------- | ----------------------- |
-| GET    | `/api/health`        | none                        | 200 `{ status: "ok" }`  |
-| POST   | `/api/auth/register` | `{ name, email, password }` | 201 `{ user, token }`   |
-| POST   | `/api/auth/login`    | `{ email, password }`       | 200 `{ user, token }`   |
-| GET    | `/api/events`        | none, any logged-in user    | 200 `{ data: [event] }` |
-| GET    | `/api/events/search` | query filters, any user     | 200 `{ data: [event] }` |
-| POST   | `/api/events`        | event (see below), admin    | 201 event               |
-| PUT    | `/api/events/:id`    | event without seats, admin  | 200 event               |
-| DELETE | `/api/events/:id`    | none, admin                 | 204                     |
+| Method | Path                   | Body                        | Success                 |
+| ------ | ---------------------- | --------------------------- | ----------------------- |
+| GET    | `/api/health`          | none                        | 200 `{ status: "ok" }`  |
+| POST   | `/api/auth/register`   | `{ name, email, password }` | 201 `{ user, token }`   |
+| POST   | `/api/auth/login`      | `{ email, password }`       | 200 `{ user, token }`   |
+| GET    | `/api/events`          | none, any logged-in user    | 200 `{ data: [event] }` |
+| GET    | `/api/events/search`   | query filters, any user     | 200 `{ data: [event] }` |
+| POST   | `/api/events`          | event (see below), admin    | 201 event               |
+| PUT    | `/api/events/:id`      | event without seats, admin  | 200 event               |
+| DELETE | `/api/events/:id`      | none, admin                 | 204                     |
+| POST   | `/api/events/:id/book` | `{ tickets }`, any user     | 201 booking             |
 
 **Event body:** `{ code, name, venue, category, startsAt, priceCents, seatsAvailable }`, all
 required. `code` is 3 to 32 letters, digits or hyphens (stored uppercase, unique); `name` and
@@ -111,8 +113,18 @@ matched literally; `category`; `from` and `to` (ISO 8601 date-times, inclusive);
 `minPrice` and `maxPrice` (whole cents, inclusive). Empty values are ignored. Unknown parameters,
 invalid values and reversed ranges are a 400. There is no pagination.
 
+**Booking** (`POST /api/events/:id/book`) is open to any logged-in user, admins included.
+`tickets` must be a JSON integer from 1 to 100,000; there is no other per-booking limit. Checks
+run in this order: the event exists (404), it has not started (`409 EVENT_STARTED`), and it has
+enough seats (`409 INSUFFICIENT_SEATS`, with the seats left in the message). A failed booking
+changes nothing. The response is `{ id, event: { id, code, name, startsAt }, tickets,
+unitPriceCents, totalPriceCents, status, bookedAt }`; the unit price is the event price at
+booking time and never changes afterwards. Seats are taken with one conditional `UPDATE`, so
+simultaneous requests can never book the same seat; a test fires 10 requests at 3 seats and
+expects exactly 3 bookings.
+
 Event errors: `400 VALIDATION_ERROR` (with field details, including a malformed `:id`),
-`404 NOT_FOUND`, `409 EVENT_CODE_TAKEN`, `409 EVENT_HAS_BOOKINGS`.
+`404 NOT_FOUND`, `409 EVENT_CODE_TAKEN`, `409 EVENT_HAS_BOOKINGS`, `409 EVENT_STARTED`, `409 INSUFFICIENT_SEATS`.
 
 Errors always use `{ "error": { "code", "message", "details" } }`. Swagger UI will be served at `http://localhost:4000/api/docs`.
 
