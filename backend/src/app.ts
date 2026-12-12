@@ -10,6 +10,9 @@ import { notFound } from './middleware/not-found.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createAuthService } from './modules/auth/auth.service.js';
+import { createPrismaBookingRepository } from './modules/bookings/booking.repository.js';
+import { createBookingsRouter } from './modules/bookings/booking.routes.js';
+import { createBookingService } from './modules/bookings/booking.service.js';
 import { createPrismaUserRepository } from './modules/auth/user.repository.js';
 import { createPrismaEventRepository } from './modules/events/event.repository.js';
 import { createEventsRouter } from './modules/events/event.routes.js';
@@ -35,6 +38,10 @@ export function createApp({ prisma, config, clock = () => new Date() }: AppDepen
     tokens,
   });
   const events = createEventService({ events: createPrismaEventRepository(prisma), clock });
+  const bookings = createBookingService({
+    bookings: createPrismaBookingRepository(prisma),
+    clock,
+  });
 
   const app = express();
 
@@ -59,6 +66,7 @@ export function createApp({ prisma, config, clock = () => new Date() }: AppDepen
   app.use('/api/auth', createRateLimiter(config.authRateLimit), createAuthRouter(auth));
 
   app.use('/api/events', createEventsRouter(events, tokens));
+  app.use('/api', createBookingsRouter(bookings, tokens));
 
   app.use(notFound);
   app.use(errorHandler);
