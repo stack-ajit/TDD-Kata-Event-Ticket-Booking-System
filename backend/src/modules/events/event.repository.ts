@@ -23,6 +23,8 @@ export interface EventRepository {
   create(event: NewEvent): Promise<EventRecord>;
   /** Returns null when no event has this id. */
   update(id: string, changes: EventChanges): Promise<EventRecord | null>;
+  /** Events starting strictly after `now`, soonest first. */
+  listUpcoming(now: Date): Promise<EventRecord[]>;
   /** Deletes the event unless it is missing or any booking references it. */
   delete(id: string): Promise<DeleteResult>;
 }
@@ -40,6 +42,13 @@ export function createPrismaEventRepository(prisma: PrismaClient): EventReposito
         throw error;
       }
     },
+
+    listUpcoming: (now) =>
+      prisma.event.findMany({
+        where: { startsAt: { gt: now } },
+        // Code breaks ties so events at the same time always come back in the same order.
+        orderBy: [{ startsAt: 'asc' }, { code: 'asc' }],
+      }),
 
     async delete(id) {
       try {

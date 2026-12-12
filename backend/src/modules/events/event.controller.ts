@@ -16,5 +16,9 @@ export function createEventController(events: EventService) {
     res.status(204).end();
   };
 
-  return { create, update, remove };
+  const list: RequestHandler = async (_req, res) => {
+    res.status(200).json({ data: await events.listUpcoming() });
+  };
+
+  return { create, update, remove, list };
 }

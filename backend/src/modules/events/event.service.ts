@@ -36,10 +36,24 @@ export interface EventService {
   create(input: CreateEventInput): Promise<EventResponse>;
   update(id: string, input: UpdateEventInput): Promise<EventResponse>;
   delete(id: string): Promise<void>;
+  listUpcoming(): Promise<EventResponse[]>;
 }
 
-export function createEventService({ events }: { events: EventRepository }): EventService {
+export interface EventServiceDependencies {
+  events: EventRepository;
+  clock?: () => Date;
+}
+
+export function createEventService({
+  events,
+  clock = () => new Date(),
+}: EventServiceDependencies): EventService {
   return {
+    async listUpcoming() {
+      const now = clock();
+      return (await events.listUpcoming(now)).map((event) => toEventResponse(event, now));
+    },
+
     async create(input) {
       return toEventResponse(await withUniqueCode(() => events.create(input)));
     },

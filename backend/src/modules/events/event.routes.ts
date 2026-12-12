@@ -8,7 +8,8 @@ import type { EventService } from './event.service.js';
 
 /**
  * /api/events routes. Every route needs a valid token (authenticate first,
- * so a bad token is 401 before any role check); writes also need admin (403).
+ * so a bad token is 401 before any role check). Reads are open to any role
+ * (Q1); writes also need admin (403).
  */
 export function createEventsRouter(events: EventService, tokens: TokenService): Router {
   const controller = createEventController(events);
@@ -17,6 +18,7 @@ export function createEventsRouter(events: EventService, tokens: TokenService): 
 
   const validId = validateParams(eventIdParamsSchema);
 
+  router.get('/', authenticate(tokens), controller.list);
   router.post('/', ...adminOnly, validateBody(createEventSchema), controller.create);
   router.put('/:id', ...adminOnly, validId, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', ...adminOnly, validId, controller.remove);

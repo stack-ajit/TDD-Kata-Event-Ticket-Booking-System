@@ -18,6 +18,8 @@ import { createEventService } from './modules/events/event.service.js';
 export interface AppDependencies {
   prisma: PrismaClient;
   config: AppConfig;
+  /** Source of "now". Tests freeze it; production uses the real time. */
+  clock?: () => Date;
 }
 
 /**
@@ -25,14 +27,14 @@ export interface AppDependencies {
  * layer from its dependencies. Tests pass the test database and test config;
  * server.ts passes the real ones and calls listen().
  */
-export function createApp({ prisma, config }: AppDependencies): Express {
+export function createApp({ prisma, config, clock = () => new Date() }: AppDependencies): Express {
   const tokens = createJwtTokenService(config.jwtSecret, config.jwtExpiresInSeconds);
   const auth = createAuthService({
     users: createPrismaUserRepository(prisma),
     hasher: createBcryptHasher(config.bcryptCost),
     tokens,
   });
-  const events = createEventService({ events: createPrismaEventRepository(prisma) });
+  const events = createEventService({ events: createPrismaEventRepository(prisma), clock });
 
   const app = express();
 
