@@ -74,3 +74,16 @@ export function itRejectsNonAdmins(send: Send): void {
     expect(await eventsSnapshot()).toEqual(before);
   });
 }
+
+/**
+ * Creates the users behind userToken() and adminToken(), for routes that
+ * write rows referencing the caller (bookings need a real user_id).
+ */
+export async function insertTokenUsers(): Promise<void> {
+  await testPool.query(
+    `INSERT INTO users (id, name, email, password_hash, role) VALUES
+       ($1, 'Test User', 'user@example.com', 'hash', 'user'),
+       ($2, 'Test Admin', 'admin@example.com', 'hash', 'admin')`,
+    [USER_ID, ADMIN_ID],
+  );
+}
