@@ -4,13 +4,13 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 9 of 12 complete; the backend API is feature-complete and documented.**
-> Users can register, log in, list and search upcoming events, book tickets, see their bookings
-> and cancel them; admins can also create, edit and delete events and add seats. Everything
-> sits behind the security layer (token checks, admin-only checks, security headers, CORS,
-> rate limiting). Interactive OpenAPI docs are served at `/api/docs`. The frontend comes in
-> Phases 10 to 12. This README grows with each phase, and every section below marked _pending_
-> will be filled with real results, not placeholders.
+> **Status: Phase 10 of 12 complete.** The backend API is feature-complete and documented:
+> users can register, log in, list and search upcoming events, book tickets, see their bookings
+> and cancel them; admins can also create, edit and delete events and add seats, all behind the
+> security layer (token checks, admin-only checks, security headers, CORS, rate limiting), with
+> interactive OpenAPI docs at `/api/docs`. The React frontend so far has sign-up, login, logout,
+> session expiry, route guards and the app layout; the event, booking and admin screens come in
+> Phases 11 and 12. Sections marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
 
@@ -27,7 +27,7 @@ and delete events and add seats.
 
 ```
 backend/     Express API (src/), tests (tests/unit, tests/integration), tooling config
-frontend/    React single-page app (added in Phase 10)
+frontend/    React single-page app (src/, tests/)
 docker/      Database init script (creates the test database)
 docs/        Screenshots and test reports
 prompts/     Complete, unedited AI chat history, as exported
@@ -77,7 +77,53 @@ npm test
 
 ### 3. Frontend
 
-_Pending (Phase 10)._
+Start the backend first (`npm run dev` in `backend`), then in a second terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev             # http://localhost:5173
+npm test
+```
+
+The app calls the API directly at `VITE_API_URL` (default `http://localhost:4000`); there is no
+dev proxy. To point it elsewhere, copy `frontend/.env.example` to `frontend/.env` and change
+the value. The backend's `CORS_ORIGIN` must allow the frontend's origin
+(`http://localhost:5173` by default). From any other origin the browser blocks the responses,
+and the login form says it cannot reach the server.
+
+| Command                 | What it does                                    |
+| ----------------------- | ----------------------------------------------- |
+| `npm run dev`           | Start the app with hot reload on port 5173      |
+| `npm run build`         | Type check and build to `dist/`                 |
+| `npm test`              | Run all tests once (Vitest, jsdom, MSW)         |
+| `npm run test:coverage` | Tests with HTML coverage and a JUnit XML report |
+| `npm run typecheck`     | TypeScript type check                           |
+| `npm run lint`          | ESLint (including React hooks rules)            |
+| `npm run format:check`  | Prettier check                                  |
+
+**What works so far:**
+
+- **Sign up and log in.** Fields are checked before sending, using the same limits as the API
+  (name up to 100 characters; password at least 8 characters and at most 72 bytes). Server
+  errors appear next to the right field, or in an alert. Signing up logs you in and opens the
+  events page.
+- **Staying logged in.** The token and user are kept in `localStorage`, so a reload keeps you
+  logged in. A saved session that is malformed is discarded.
+- **Session expiry.** If any request made with your token gets `401`, the app logs you out and
+  shows "Your session has expired. Please log in again." on the login page. After you log in,
+  it takes you back to the page you were on. A wrong password at login is not treated as an
+  expired session, and old requests can't end a newer session, so there are no redirect loops.
+- **Route guards.** Logged-out visitors are sent to login. Normal users are sent from the admin
+  page to the events page. Logged-in users are sent away from login and sign-up. These guards
+  only hide screens; the API checks the token and role on every request.
+- **Layout.** A header with navigation (the Admin link only for admins), your name, Log out, and
+  a skip link for keyboard users. It wraps on small screens.
+
+The events, My bookings and admin pages are placeholders until Phases 11 and 12.
+
+**Security note.** The token in `localStorage` could be read by injected script (XSS). The app
+never inserts raw HTML, and React escapes all text it renders.
 
 ## API documentation
 
