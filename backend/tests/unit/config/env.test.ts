@@ -18,8 +18,24 @@ describe('loadConfig', () => {
       bcryptCost: 12,
       corsOrigin: 'http://localhost:5173',
       authRateLimit: { windowMs: 900_000, max: 10 },
+      docsEnabled: true,
     });
   });
+
+  it.each([
+    ['false', false],
+    ['true', true],
+  ])('reads DOCS_ENABLED=%s', (value, expected) => {
+    expect(loadConfig({ ...validEnv, DOCS_ENABLED: value }).docsEnabled).toBe(expected);
+  });
+
+  it.each(['yes', '0', 'FALSE ', 'off'])(
+    'rejects DOCS_ENABLED=%s (only true or false)',
+    (value) => {
+      expect(() => loadConfig({ ...validEnv, DOCS_ENABLED: value })).toThrow(ConfigError);
+      expect(() => loadConfig({ ...validEnv, DOCS_ENABLED: value })).toThrow('DOCS_ENABLED');
+    },
+  );
 
   it('reads the auth rate limit when it is set', () => {
     const config = loadConfig({
