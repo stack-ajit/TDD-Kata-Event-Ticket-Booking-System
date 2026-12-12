@@ -1,12 +1,31 @@
 import express, { type Express } from 'express';
+import type { AppConfig } from './config/env.js';
+import type { PrismaClient } from './db/prisma.js';
+import { createBcryptHasher } from './lib/password.js';
+import { createJwtTokenService } from './lib/tokens.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createAuthService } from './modules/auth/auth.service.js';
+import { createPrismaUserRepository } from './modules/auth/user.repository.js';
+
+export interface AppDependencies {
+  prisma: PrismaClient;
+  config: AppConfig;
+}
 
 /**
- * Builds the Express application without starting a server.
- * Tests pass the returned app straight to Supertest; server.ts calls listen().
+ * Builds the Express application without starting a server, wiring every
+ * layer from its dependencies. Tests pass the test database and test config;
+ * server.ts passes the real ones and calls listen().
  */
-export function createApp(): Express {
+export function createApp({ prisma, config }: AppDependencies): Express {
+  const auth = createAuthService({
+    users: createPrismaUserRepository(prisma),
+    hasher: createBcryptHasher(config.bcryptCost),
+    tokens: createJwtTokenService(config.jwtSecret, config.jwtExpiresInSeconds),
+  });
+
   const app = express();
 
   app.use(express.json({ limit: '10kb' }));
@@ -15,8 +34,9 @@ export function createApp(): Express {
     res.status(200).json({ status: 'ok' });
   });
 
-  app.use(notFound);
+  app.use('/api/auth', createAuthRouter(auth));
 
+  app.use(notFound);
   app.use(errorHandler);
 
   return app;

@@ -1,10 +1,10 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createTestApp } from '../helpers/app.js';
 
 describe('malformed JSON bodies', () => {
   it('are rejected with 400 VALIDATION_ERROR', async () => {
-    const response = await request(createApp())
+    const response = await request(createTestApp())
       .post('/api/health')
       .set('Content-Type', 'application/json')
       .send('{"tickets": 2');

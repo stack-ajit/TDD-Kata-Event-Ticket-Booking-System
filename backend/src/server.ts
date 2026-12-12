@@ -1,10 +1,12 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
 import { ConfigError, loadConfig } from './config/env.js';
+import { createPrismaClient } from './db/prisma.js';
 
 function main(): void {
   const config = loadConfig(process.env);
-  createApp().listen(config.port, () => {
+  const prisma = createPrismaClient(config.databaseUrl);
+  createApp({ prisma, config }).listen(config.port, () => {
     console.info(`API listening on http://localhost:${config.port}`);
   });
 }
