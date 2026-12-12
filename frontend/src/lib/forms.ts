@@ -28,3 +28,13 @@ export function apiErrorMessages<F extends string>(
     error.details.length > 0 && Object.keys(fieldErrors).length === error.details.length;
   return { fieldErrors, formError: allPlaced ? null : error.message };
 }
+
+/** The sign-up limits, the same as the backend's (bcrypt reads only 72 bytes). */
+export const PASSWORD_MIN_CHARACTERS = 8;
+export const PASSWORD_MAX_BYTES = 72;
+export const NAME_MAX_LENGTH = 100;
+
+/** Characters as a person counts them: an emoji is one, not two. */
+export const characterCount = (value: string) => Array.from(value).length;
+
+export const utf8Bytes = (value: string) => new TextEncoder().encode(value).length;
