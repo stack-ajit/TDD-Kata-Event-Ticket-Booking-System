@@ -29,3 +29,6 @@ Thumbs.db
 # Assessment brief and working design notes stay local
 *.pdf
 Event Ticket Booking System design phase.md
+
+# Prisma generated client (recreated by "npm ci" via postinstall)
+backend/src/generated/

@@ -1,0 +1,11 @@
+// Database schema for the Event Ticket Booking System.
+// Prisma cannot express CHECK constraints, so those live in the SQL migrations.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
