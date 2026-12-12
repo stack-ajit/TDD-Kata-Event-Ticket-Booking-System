@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import SwaggerParser from '@apidevtools/swagger-parser';
 import type { Express } from 'express';
 import { parse } from 'yaml';
@@ -12,7 +12,8 @@ export type OpenApiDocument = Record<string, any>;
 export type Operation = Record<string, any>;
 
 const SPEC_PATH = new URL('../../openapi.yaml', import.meta.url);
-const SRC_DIR = new URL('../../src/', import.meta.url);
+// fileURLToPath, not URL.pathname: pathname gives "/C:/..." with %20 on Windows.
+const SRC_DIR = fileURLToPath(new URL('../../src/', import.meta.url));
 
 /** backend/openapi.yaml parsed as plain data ($refs left in place). */
 export function loadSpec(): OpenApiDocument {
@@ -89,6 +90,6 @@ export function errorCodesUsedInSource(): string[] {
       }
     }
   };
-  visit(SRC_DIR.pathname);
+  visit(SRC_DIR);
   return [...codes].sort();
 }
