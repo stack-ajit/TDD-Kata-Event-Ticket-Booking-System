@@ -52,6 +52,7 @@ export function toMyBookingResponse(booking: BookingRecord, now: Date): MyBookin
 export interface BookingService {
   book(userId: string, eventId: string, tickets: number): Promise<BookingResponse>;
   listMine(userId: string): Promise<MyBookingResponse[]>;
+  cancel(userId: string, bookingId: string): Promise<MyBookingResponse>;
 }
 
 export interface BookingServiceDependencies {
@@ -67,6 +68,23 @@ export function createBookingService({
     async listMine(userId) {
       const now = clock();
       return (await bookings.listForUser(userId)).map((b) => toMyBookingResponse(b, now));
+    },
+
+    async cancel(userId, bookingId) {
+      const now = clock();
+      const result = await bookings.cancel({ bookingId, userId, now });
+      switch (result.kind) {
+        case 'cancelled':
+          return toMyBookingResponse(result.booking, now);
+        case 'not_found':
+          throw new AppError(404, 'NOT_FOUND', 'Booking not found.');
+        case 'not_owner':
+          throw new AppError(403, 'FORBIDDEN', 'You can only cancel your own bookings.');
+        case 'already_cancelled':
+          throw new AppError(409, 'ALREADY_CANCELLED', 'This booking is already cancelled.');
+        case 'started':
+          throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
+      }
     },
 
     async book(userId, eventId, tickets) {

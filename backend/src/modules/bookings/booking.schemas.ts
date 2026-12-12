@@ -17,3 +17,8 @@ export const bookTicketsSchema = z.strictObject({
 });
 
 export type BookTicketsInput = z.infer<typeof bookTicketsSchema>;
+
+/** :id on /api/bookings/:id routes. */
+export const bookingIdParamsSchema = z.object({
+  id: z.uuid({ error: 'Booking id must be a UUID.' }),
+});

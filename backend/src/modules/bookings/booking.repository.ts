@@ -25,11 +25,26 @@ export type BookResult =
   | { kind: 'started' }
   | { kind: 'insufficient_seats'; seatsAvailable: number };
 
+export interface CancelRequest {
+  bookingId: string;
+  userId: string;
+  now: Date;
+}
+
+/** What happened to a cancel attempt. Anything but 'cancelled' changed nothing. */
+export type CancelResult =
+  | { kind: 'cancelled'; booking: BookingRecord }
+  | { kind: 'not_found' }
+  | { kind: 'not_owner' }
+  | { kind: 'already_cancelled' }
+  | { kind: 'started' };
+
 /** Data access for bookings. Services depend on this interface, not on Prisma. */
 export interface BookingRepository {
   book(booking: NewBooking): Promise<BookResult>;
   /** Every booking the user made, newest first. */
   listForUser(userId: string): Promise<BookingRecord[]>;
+  cancel(request: CancelRequest): Promise<CancelResult>;
 }
 
 export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepository {
@@ -73,6 +88,29 @@ export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepo
           select: bookingSelect,
         });
         return { kind: 'booked', booking };
+      }),
+
+    cancel: ({ bookingId, userId, now }) =>
+      prisma.$transaction(async (tx): Promise<CancelResult> => {
+        const found = await tx.booking.findUnique({
+          where: { id: bookingId },
+          select: { userId: true, status: true, tickets: true, event: true },
+        });
+        if (!found) return { kind: 'not_found' };
+        if (found.userId !== userId) return { kind: 'not_owner' };
+        if (found.status === 'cancelled') return { kind: 'already_cancelled' };
+        if (found.event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
+
+        const booking = await tx.booking.update({
+          where: { id: bookingId },
+          data: { status: 'cancelled', cancelledAt: now },
+          select: bookingSelect,
+        });
+        await tx.event.update({
+          where: { id: found.event.id },
+          data: { seatsAvailable: found.event.seatsAvailable + found.tickets },
+        });
+        return { kind: 'cancelled', booking };
       }),
 
     listForUser: (userId) =>
