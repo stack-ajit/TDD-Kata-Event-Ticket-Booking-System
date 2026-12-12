@@ -6,7 +6,7 @@ import type { PrismaClient } from './db/prisma.js';
 import { createDocsRouter } from './docs/docs.routes.js';
 import { createBcryptHasher } from './lib/password.js';
 import { createJwtTokenService } from './lib/tokens.js';
-import { errorHandler } from './middleware/error-handler.js';
+import { BODY_LIMIT_KB, errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
@@ -58,7 +58,7 @@ export function createApp({ prisma, config, clock = () => new Date() }: AppDepen
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
-  app.use(express.json({ limit: '10kb' }));
+  app.use(express.json({ limit: `${BODY_LIMIT_KB}kb` }));
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
