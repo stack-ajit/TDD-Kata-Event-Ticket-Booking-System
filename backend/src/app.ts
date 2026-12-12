@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { AppConfig } from './config/env.js';
 import type { PrismaClient } from './db/prisma.js';
+import { createDocsRouter } from './docs/docs.routes.js';
 import { createBcryptHasher } from './lib/password.js';
 import { createJwtTokenService } from './lib/tokens.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -62,6 +63,11 @@ export function createApp({ prisma, config, clock = () => new Date() }: AppDepen
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  // Public on purpose (the contract, not data). DOCS_ENABLED=false removes it.
+  if (config.docsEnabled) {
+    app.use('/api/docs', createDocsRouter());
+  }
 
   app.use('/api/auth', createRateLimiter(config.authRateLimit), createAuthRouter(auth));
 
