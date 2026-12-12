@@ -47,7 +47,8 @@ export async function insertEvent(overrides: Partial<Record<string, unknown>> = 
 
 /**
  * Inserts a user and a booking for the event, straight into the database.
- * Phase 7 adds the booking endpoint; until then tests create bookings here.
+ * For tests that need a booking in a given state (for example cancelled)
+ * without going through POST /api/events/:id/book.
  */
 export async function insertBooking(
   eventId: string,

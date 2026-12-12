@@ -96,6 +96,7 @@ async function withUniqueCode<T>(write: () => Promise<T>): Promise<T> {
   }
 }
 
-function eventNotFound(): AppError {
+/** 404 for an event id that does not exist; shared with the bookings module. */
+export function eventNotFound(): AppError {
   return new AppError(404, 'NOT_FOUND', 'Event not found.');
 }

@@ -1,4 +1,5 @@
 import { AppError } from '../../errors/app-error.js';
+import { eventNotFound } from '../events/event.service.js';
 import type { BookingRecord, BookingRepository } from './booking.repository.js';
 
 /** The booking as the API returns it. */
@@ -53,7 +54,7 @@ export function createBookingService({
         case 'booked':
           return toBookingResponse(result.booking);
         case 'not_found':
-          throw new AppError(404, 'NOT_FOUND', 'Event not found.');
+          throw eventNotFound();
         case 'started':
           throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
         case 'insufficient_seats':
