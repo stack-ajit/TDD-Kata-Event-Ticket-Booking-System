@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
+import { afterLoginPath } from '../auth/guards';
 import { AuthCard } from '../components/AuthCard';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
@@ -21,6 +22,7 @@ function validate(email: string, password: string): FieldErrors<Field> {
 export function LoginPage() {
   const auth = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<Field>>({});
@@ -44,7 +46,7 @@ export function LoginPage() {
     setPending(true);
     try {
       await auth.login({ email: trimmedEmail, password });
-      navigate('/events', { replace: true });
+      navigate(afterLoginPath(location), { replace: true });
     } catch (error) {
       const messages = apiErrorMessages(error, FIELDS);
       setFieldErrors(messages.fieldErrors);
@@ -56,6 +58,7 @@ export function LoginPage() {
   return (
     <AuthCard title="Log in">
       <form noValidate onSubmit={onSubmit} className="space-y-4">
+        {auth.notice && <Alert tone="info">{auth.notice}</Alert>}
         {formError && <Alert tone="error">{formError}</Alert>}
         <TextField
           ref={emailRef}
