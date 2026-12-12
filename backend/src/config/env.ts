@@ -1,0 +1,58 @@
+import { z } from 'zod';
+
+/** Thrown when environment variables are missing or invalid. */
+export class ConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConfigError';
+  }
+}
+
+const PLACEHOLDER_SECRET = 'replace-me-with-a-long-random-secret';
+
+const envSchema = z.object({
+  PORT: z.coerce.number().int().min(0).max(65535).default(4000),
+  DATABASE_URL: z.string({ error: 'DATABASE_URL is required' }).min(1, 'DATABASE_URL is required'),
+  JWT_SECRET: z
+    .string({ error: 'JWT_SECRET is required' })
+    .min(32, 'JWT_SECRET must be at least 32 characters')
+    .refine((secret) => secret !== PLACEHOLDER_SECRET, {
+      message: 'JWT_SECRET must be changed from the .env.example placeholder',
+    }),
+  BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
+  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+});
+
+export interface AppConfig {
+  port: number;
+  databaseUrl: string;
+  jwtSecret: string;
+  /** Access tokens expire after one hour (design section 2). */
+  jwtExpiresInSeconds: number;
+  bcryptCost: number;
+  corsOrigin: string;
+}
+
+/**
+ * Validates environment variables and returns typed config.
+ * Called explicitly by server.ts, never at import time, so tests can import
+ * the app freely and test bad config on purpose.
+ */
+export function loadConfig(env: Record<string, string | undefined>): AppConfig {
+  const result = envSchema.safeParse(env);
+  if (!result.success) {
+    const problems = result.error.issues.map(
+      (issue) => `- ${issue.path.join('.')}: ${issue.message}`,
+    );
+    throw new ConfigError(`Invalid configuration:\n${problems.join('\n')}`);
+  }
+  const values = result.data;
+  return {
+    port: values.PORT,
+    databaseUrl: values.DATABASE_URL,
+    jwtSecret: values.JWT_SECRET,
+    jwtExpiresInSeconds: 3600,
+    bcryptCost: values.BCRYPT_COST,
+    corsOrigin: values.CORS_ORIGIN,
+  };
+}
