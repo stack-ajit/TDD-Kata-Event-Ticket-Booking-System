@@ -40,3 +40,19 @@ export function myBookings(app: Express, token?: string) {
   if (token) req.set('Authorization', `Bearer ${token}`);
   return req;
 }
+
+/** Sends POST /api/bookings/:id/cancel with an optional token. */
+export function cancelBooking(app: Express, bookingId: string, token?: string) {
+  const req = request(app).post(`/api/bookings/${bookingId}/cancel`);
+  if (token) req.set('Authorization', `Bearer ${token}`);
+  return req;
+}
+
+/** One booking's status and cancelled_at, read straight from the database. */
+export async function bookingState(bookingId: string) {
+  const { rows } = await testPool.query<{ status: string; cancelled_at: Date | null }>(
+    'SELECT status, cancelled_at FROM bookings WHERE id = $1',
+    [bookingId],
+  );
+  return rows[0]!;
+}
