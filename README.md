@@ -4,8 +4,8 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 0 (project setup).** Tooling and the local database are in place. No
-> application features exist yet. This README grows with each phase, and every section below
+> **Status: Phase 2 of 12 complete.** API skeleton and database schema are in place. No
+> booking features exist yet. This README grows with each phase, and every section below
 > marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
@@ -49,14 +49,18 @@ This starts PostgreSQL 16 on port 5432 with two databases: `ticketing` for devel
 
 ```bash
 cd backend
-cp .env.example .env    # Windows PowerShell: Copy-Item .env.example .env
-npm install
+cp .env.example .env    # Windows cmd: copy .env.example .env
+npm ci                  # also generates the Prisma client
+npm run db:deploy       # apply migrations to the development database
 npm test
 ```
 
 | Command                    | What it does                                    |
 | -------------------------- | ----------------------------------------------- |
 | `npm run dev`              | Start the API with reload (from Phase 1)        |
+| `npm run db:deploy`        | Apply all migrations to the database in `.env`  |
+| `npm run db:migrate`       | Create and apply a new migration (development)  |
+| `npm run db:generate`      | Regenerate the Prisma client                    |
 | `npm test`                 | Run all tests once                              |
 | `npm run test:unit`        | Unit tests only                                 |
 | `npm run test:integration` | Integration tests against PostgreSQL            |

@@ -4,7 +4,7 @@ A running, plain-language account of this project: where it started, what we dec
 how each part is built, what went wrong and how it was fixed. It is updated at the end of every
 phase and whenever something notable happens.
 
-_Last updated: 12 Dec 2026, 01:55 IST (end of Phase 1, Phase 2 not started)._
+_Last updated: 12 Dec 2026, 15:45 IST (end of Phase 2)._
 
 ---
 
@@ -92,6 +92,12 @@ asked for versus what we chose.
 | Tests         | Vitest + Supertest, React Testing Library + MSW | One fast runner for both apps, native TypeScript                                                                                               | Jest is more common in older codebases                              |
 | API docs      | OpenAPI YAML + Swagger UI                       | Reviewers can try the API in a browser                                                                                                         | Kept in sync by hand, checked by a contract test                    |
 | Frontend      | React, TypeScript, Vite, Tailwind               | React and Tailwind are mandated; Vite is the standard build tool                                                                               | none                                                                |
+
+**Prisma version note:** npm's `latest` tag for Prisma points at a release candidate (8.0.0-rc),
+so we pinned the newest stable release, **Prisma 7.10.1**. Prisma 7 talks to Postgres through a
+driver adapter (`@prisma/adapter-pg` with the `pg` driver), reads its settings from
+`prisma.config.ts`, and generates the client into `src/generated/prisma` (git-ignored, rebuilt by
+`npm ci`).
 
 **Version note:** TypeScript 7 exists, but `typescript-eslint` only supports TypeScript below 6.1,
 so we pinned **TypeScript 6.0.3**. All tool versions are pinned exactly so every machine installs
@@ -258,26 +264,72 @@ or internals cannot leak. The test proves it by throwing an error containing a f
 
 **Verified:** 6 of 6 tests pass, 100% coverage of 24 statements, in the sandbox and on your PC.
 
+### Phase 2: database schema and constraints (12 Dec 2026)
+
+**What:** the three tables, created by three Prisma migrations, with the business rules enforced
+by Postgres itself. 7 commits:
+
+| Commit              | Step     | What happened                                                                               |
+| ------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `test(db)` users    | Red      | Raw SQL tests for the users table; failed with "relation users does not exist"              |
+| `feat(db)` users    | Green    | `User` model, `create_users` migration, CHECK that emails are stored lowercased and trimmed |
+| `test(db)` events   | Red      | Tests for unique code, code format, price and seat bounds, categories; failed               |
+| `feat(db)` events   | Green    | `Event` model, `create_events` migration, five CHECK constraints, three indexes             |
+| `test(db)` bookings | Red      | Tests for tickets, totals, overflow, status and cancelled_at, foreign keys; failed          |
+| `feat(db)` bookings | Green    | `Booking` model, `create_bookings` migration, BIGINT total, four CHECKs, RESTRICT deletes   |
+| `refactor(db)`      | Refactor | Postgres error codes moved into one shared `PG_ERROR` map                                   |
+
+**How the tests work:** before any test runs, a Vitest global setup runs `prisma migrate deploy`
+on `ticketing_test`. Each test empties the tables first. The constraint tests use **plain SQL,
+not Prisma**, on purpose: they prove the database rejects bad data even if application code is
+bypassed. Each test checks the exact Postgres error code (23505 unique, 23514 check, 23503
+foreign key, 22P02 bad enum value, 22001 value too long).
+
+**What the database now guarantees:**
+
+- Emails are unique and stored lowercased; roles are only `user` or `admin`.
+- Event codes are unique, 3 to 32 characters of A-Z, 0-9 and hyphen; name and venue are not blank.
+- Price is 0 to 10,000,000 cents; seats are 0 to 100,000, so seats can never go negative.
+- A booking has 1 to 100,000 tickets, and its total always equals unit price x tickets.
+- A booking's `cancelled_at` is set exactly when its status is `cancelled`.
+- An event or user with any booking, cancelled ones included, cannot be deleted.
+
+**Why cast before multiplying, shown for real:** in Postgres, `SELECT 10000000::int * 100000::int`
+fails with "integer out of range", while the same values cast to BIGINT give 1000000000000. A test
+stores that largest total to prove the CHECK does not overflow.
+
+**Why Prisma for tables but SQL for CHECKs:** Prisma's schema language has no CHECK constraints,
+so the generated migration SQL is edited by hand to add them. Every hand-written part is marked
+with a comment in the migration file.
+
+**Verified:** 38 of 38 tests pass in Claude's sandbox against Postgres 16, along with typecheck,
+lint and format. A clean `npm ci` regenerates the Prisma client. Coverage stays at 100% of the 24
+application statements, since Phase 2 adds schema and migrations rather than application code.
+
 ## 12. Problems we hit and how we solved them
 
-| #   | Problem                                               | Cause                                                                                                         | Fix                                                                         | Lesson                                                    |
-| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 1   | Could not connect the GitHub repo                     | Your GitHub account is not linked to Claude                                                                   | Worked in your local folder instead                                         | Local-first works; GitHub can be linked later             |
-| 2   | Claude's file access on your PC had no internet       | The device sandbox is offline                                                                                 | Installs and tests run in Claude's cloud sandbox; files copied across       | Verify where the network is before planning               |
-| 3   | TypeScript 7 could not be used                        | `typescript-eslint` supports TypeScript below 6.1 only                                                        | Pinned TypeScript 6.0.3                                                     | Check peer dependencies before picking "latest"           |
-| 4   | First commit had no co-author line, and lost a word   | The PowerShell block was not run as given                                                                     | Amended the commit in cmd with `-m` parts                                   | Check every commit with `git log`                         |
-| 5   | Two blank lines before the trailer became one         | git's default cleanup collapses blank lines                                                                   | Commit with `--cleanup=verbatim`                                            | Small format rules need tooling, not memory               |
-| 6   | PowerShell commands did not work                      | You use cmd, which has no here-strings                                                                        | Gave cmd-compatible commands                                                | Ask which shell before giving commands                    |
-| 7   | Vitest crashed: "Cannot find native binding"          | `npm install` on Windows rewrote `package-lock.json` and dropped the Windows build of rolldown (npm bug 4828) | Restored the lock with `git checkout`, deleted `node_modules`, ran `npm ci` | Always use `npm ci` after pulling                         |
-| 8   | `docker compose up` failed: cannot find docker engine | Docker Desktop was not running                                                                                | Opened Docker Desktop and waited for "Engine running"                       | The CLI needs the desktop app running                     |
-| 9   | Image pull failed: Docker Hub auth returned 500       | Stale Docker Hub credentials                                                                                  | `docker logout`, then pull again                                            | Fallback mirror: `public.ecr.aws/docker/library/postgres` |
+| #   | Problem                                                                   | Cause                                                                                                         | Fix                                                                         | Lesson                                                         |
+| --- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 1   | Could not connect the GitHub repo                                         | Your GitHub account is not linked to Claude                                                                   | Worked in your local folder instead                                         | Local-first works; GitHub can be linked later                  |
+| 2   | Claude's file access on your PC had no internet                           | The device sandbox is offline                                                                                 | Installs and tests run in Claude's cloud sandbox; files copied across       | Verify where the network is before planning                    |
+| 3   | TypeScript 7 could not be used                                            | `typescript-eslint` supports TypeScript below 6.1 only                                                        | Pinned TypeScript 6.0.3                                                     | Check peer dependencies before picking "latest"                |
+| 4   | First commit had no co-author line, and lost a word                       | The PowerShell block was not run as given                                                                     | Amended the commit in cmd with `-m` parts                                   | Check every commit with `git log`                              |
+| 5   | Two blank lines before the trailer became one                             | git's default cleanup collapses blank lines                                                                   | Commit with `--cleanup=verbatim`                                            | Small format rules need tooling, not memory                    |
+| 6   | PowerShell commands did not work                                          | You use cmd, which has no here-strings                                                                        | Gave cmd-compatible commands                                                | Ask which shell before giving commands                         |
+| 7   | Vitest crashed: "Cannot find native binding"                              | `npm install` on Windows rewrote `package-lock.json` and dropped the Windows build of rolldown (npm bug 4828) | Restored the lock with `git checkout`, deleted `node_modules`, ran `npm ci` | Always use `npm ci` after pulling                              |
+| 8   | `docker compose up` failed: cannot find docker engine                     | Docker Desktop was not running                                                                                | Opened Docker Desktop and waited for "Engine running"                       | The CLI needs the desktop app running                          |
+| 9   | Image pull failed: Docker Hub auth returned 500                           | Stale Docker Hub credentials                                                                                  | `docker logout`, then pull again                                            | Fallback mirror: `public.ecr.aws/docker/library/postgres`      |
+| 10  | A "too long" event code test expected a CHECK error (23514) but got 22001 | `VARCHAR(32)` rejects the value before the CHECK runs                                                         | Corrected that test to expect 22001, and said so in the commit message      | The database still rejects it; tests must name the real reason |
+| 11  | Prettier tried to format the generated Prisma client                      | Prettier reads `.prettierignore` from the folder it runs in, not the repo root                                | Added `backend/.prettierignore`                                             | Tool config is resolved per working directory                  |
+| 12  | npm's `latest` Prisma was a release candidate                             | Prisma tags its 8.0 RC as `latest`                                                                            | Pinned the stable 7.10.1                                                    | Read dist-tags, not just "latest"                              |
 
 ## 13. Where we are now
 
-- **Done:** design approved; Phase 0 (setup); Phase 1 (API skeleton); Postgres running on your PC.
-- **Next:** Phase 2, the database schema and migrations, with tests proving the database itself
-  rejects duplicate codes, 0 tickets, negative seats, wrong totals and unsafe deletes.
-- **Then:** auth (3), auth middleware (4), event CRUD (5), list and search (6), booking (7), my
+- **Done:** design approved; Phase 0 (setup); Phase 1 (API skeleton); Phase 2 (database schema
+  and constraints); Postgres running on your PC.
+- **Next:** Phase 3, register and login: password hashing with bcrypt, JWT tokens, and the
+  72-byte password limit.
+- **Then:** auth, auth middleware (4), event CRUD (5), list and search (6), booking (7), my
   bookings, cancel and add seats (8), OpenAPI docs (9), frontend (10 to 12), delivery.
 
 ## 14. Interview questions you should be ready for
@@ -303,6 +355,10 @@ is unexpired. It does not grant admin rights; a separate `requireRole('admin')` 
 
 **Why not hide the Cancel button and call it secure?** UI checks are for usability. The server
 checks ownership on every cancel.
+
+**Why test the database directly when the API will validate input anyway?** Defence in depth.
+Zod validation in the API is the first check and gives friendly errors; database constraints are
+the last line, and they still hold if a bug or a future code path skips validation.
 
 **How did you use AI?** Claude designed with you, wrote tests and code in small steps, and ran
 them; you reviewed each phase, ran the tests on your own PC, and made the decisions. Every
