@@ -4,7 +4,7 @@ A running, plain-language account of this project: where it started, what we dec
 how each part is built, what went wrong and how it was fixed. It is updated at the end of every
 phase and whenever something notable happens.
 
-_Last updated: 12 Dec 2026, 15:45 IST (end of Phase 2)._
+_Last updated: 12 Dec 2026, 15:35 IST (Phase 2 done, audit warnings fixed, Phase 3 not started)._
 
 ---
 
@@ -219,6 +219,8 @@ These are **approved assumptions**, not rules from Incubyte.
   and Green step in its sandbox. You re-run the tests on your PC to confirm.
 - **How code reaches your PC:** Claude mirrors your repo in its sandbox, makes the commits there,
   and fast-forwards them into your folder with a git bundle, so commit hashes are identical.
+- **Pushing to GitHub:** Claude commits only to the repo on your PC and never pushes. You push
+  with `git push origin main` when you are ready, so nothing reaches GitHub without you.
 - **Records:** this brief (the story and the why) and the Change log tab (every action, with time).
 
 ## 11. Phase by phase
