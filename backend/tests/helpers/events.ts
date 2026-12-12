@@ -44,3 +44,24 @@ export async function insertEvent(overrides: Partial<Record<string, unknown>> = 
   );
   return rows[0]!.id;
 }
+
+/**
+ * Inserts a user and a booking for the event, straight into the database.
+ * Phase 7 adds the booking endpoint; until then tests create bookings here.
+ */
+export async function insertBooking(
+  eventId: string,
+  { status = 'confirmed', tickets = 2, unitPriceCents = 50_000 } = {},
+): Promise<string> {
+  const user = await testPool.query<{ id: string }>(
+    `INSERT INTO users (name, email, password_hash)
+     VALUES ('Booker', 'booker-' || gen_random_uuid() || '@example.com', 'hash') RETURNING id`,
+  );
+  const { rows } = await testPool.query<{ id: string }>(
+    `INSERT INTO bookings
+       (user_id, event_id, tickets, unit_price_cents, total_price_cents, status, cancelled_at)
+     VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $6 = 'cancelled' THEN now() END) RETURNING id`,
+    [user.rows[0]!.id, eventId, tickets, unitPriceCents, unitPriceCents * tickets, status],
+  );
+  return rows[0]!.id;
+}
