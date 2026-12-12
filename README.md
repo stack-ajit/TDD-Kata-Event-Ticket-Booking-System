@@ -4,9 +4,9 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 4 of 12 complete.** Users can register and log in, and the API has its
-> security layer (token checks, admin-only checks, security headers, CORS, rate limiting).
-> Event and booking features do not exist yet. This README grows with each phase, and every section below
+> **Status: Phase 5 of 12 complete.** Users can register and log in; admins can create, edit
+> and delete events, behind the security layer (token checks, admin-only checks, security
+> headers, CORS, rate limiting). Listing, search and booking do not exist yet. This README grows with each phase, and every section below
 > marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
@@ -53,22 +53,24 @@ cd backend
 cp .env.example .env    # Windows cmd: copy .env.example .env, then set JWT_SECRET
 npm ci                  # also generates the Prisma client
 npm run db:deploy       # apply migrations to the development database
+npm run db:seed         # create the admin from ADMIN_* in .env (set a strong ADMIN_PASSWORD first)
 npm test
 ```
 
-| Command                    | What it does                                    |
-| -------------------------- | ----------------------------------------------- |
-| `npm run dev`              | Start the API with reload (from Phase 1)        |
-| `npm run db:deploy`        | Apply all migrations to the database in `.env`  |
-| `npm run db:migrate`       | Create and apply a new migration (development)  |
-| `npm run db:generate`      | Regenerate the Prisma client                    |
-| `npm test`                 | Run all tests once                              |
-| `npm run test:unit`        | Unit tests only                                 |
-| `npm run test:integration` | Integration tests against PostgreSQL            |
-| `npm run test:coverage`    | Tests with HTML coverage and a JUnit XML report |
-| `npm run typecheck`        | TypeScript type check                           |
-| `npm run lint`             | ESLint                                          |
-| `npm run format:check`     | Prettier check                                  |
+| Command                    | What it does                                      |
+| -------------------------- | ------------------------------------------------- |
+| `npm run dev`              | Start the API with reload (from Phase 1)          |
+| `npm run db:deploy`        | Apply all migrations to the database in `.env`    |
+| `npm run db:seed`          | Create the admin account from `ADMIN_*` in `.env` |
+| `npm run db:migrate`       | Create and apply a new migration (development)    |
+| `npm run db:generate`      | Regenerate the Prisma client                      |
+| `npm test`                 | Run all tests once                                |
+| `npm run test:unit`        | Unit tests only                                   |
+| `npm run test:integration` | Integration tests against PostgreSQL              |
+| `npm run test:coverage`    | Tests with HTML coverage and a JUnit XML report   |
+| `npm run typecheck`        | TypeScript type check                             |
+| `npm run lint`             | ESLint                                            |
+| `npm run format:check`     | Prettier check                                    |
 
 ### 3. Frontend
 
@@ -83,12 +85,30 @@ Full OpenAPI docs are pending (Phase 9). Endpoints available so far:
 | GET    | `/api/health`        | none                        | 200 `{ status: "ok" }` |
 | POST   | `/api/auth/register` | `{ name, email, password }` | 201 `{ user, token }`  |
 | POST   | `/api/auth/login`    | `{ email, password }`       | 200 `{ user, token }`  |
+| POST   | `/api/events`        | event (see below), admin    | 201 event              |
+| PUT    | `/api/events/:id`    | event without seats, admin  | 200 event              |
+| DELETE | `/api/events/:id`    | none, admin                 | 204                    |
+
+**Event body:** `{ code, name, venue, category, startsAt, priceCents, seatsAvailable }`, all
+required. `code` is 3 to 32 letters, digits or hyphens (stored uppercase, unique); `name` and
+`venue` are 1 to 150 characters; `category` is `concert`, `conference`, `sports`, `theatre` or
+`other`; `startsAt` is an ISO 8601 date-time in the future; `priceCents` is 0 to 10,000,000;
+`seatsAvailable` is 0 to 100,000. Unknown fields are rejected. Responses add `id`, `isSoldOut`
+and `hasStarted`.
+
+**PUT** replaces every field except `seatsAvailable`; sending seats is a 400 (seats change only
+through bookings and add-seats). Events with bookings can be rescheduled, but only to a future
+time. **DELETE** is refused with `409 EVENT_HAS_BOOKINGS` if the event has any booking,
+cancelled ones included.
+
+Event errors: `400 VALIDATION_ERROR` (with field details, including a malformed `:id`),
+`404 NOT_FOUND`, `409 EVENT_CODE_TAKEN`, `409 EVENT_HAS_BOOKINGS`.
 
 Errors always use `{ "error": { "code", "message", "details" } }`. Swagger UI will be served at `http://localhost:4000/api/docs`.
 
 ### Security
 
-- Protected routes (from Phase 5) need `Authorization: Bearer <token>`. Tokens are HS256 JWTs
+- Protected routes need `Authorization: Bearer <token>`. Tokens are HS256 JWTs
   that expire after one hour; the signature, expiry, user id and role are all checked.
 - A missing, malformed, invalid or expired token gets `401 UNAUTHENTICATED`. A valid token
   without the admin role on an admin route gets `403 FORBIDDEN`.
