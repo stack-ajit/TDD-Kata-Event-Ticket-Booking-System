@@ -1,3 +1,4 @@
+import { AppError } from '../../errors/app-error.js';
 import type { BookingRecord, BookingRepository } from './booking.repository.js';
 
 /** The booking as the API returns it. */
@@ -47,7 +48,9 @@ export function createBookingService({
 }: BookingServiceDependencies): BookingService {
   return {
     async book(userId, eventId, tickets) {
-      return toBookingResponse(await bookings.book({ userId, eventId, tickets, now: clock() }));
+      const booking = await bookings.book({ userId, eventId, tickets, now: clock() });
+      if (!booking) throw new AppError(404, 'NOT_FOUND', 'Event not found.');
+      return toBookingResponse(booking);
     },
   };
 }

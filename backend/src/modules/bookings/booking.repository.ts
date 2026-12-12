@@ -19,14 +19,16 @@ export interface NewBooking {
 
 /** Data access for bookings. Services depend on this interface, not on Prisma. */
 export interface BookingRepository {
-  book(booking: NewBooking): Promise<BookingRecord>;
+  /** Returns null when no event has this id. */
+  book(booking: NewBooking): Promise<BookingRecord | null>;
 }
 
 export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepository {
   return {
     book: ({ userId, eventId, tickets, now }) =>
       prisma.$transaction(async (tx) => {
-        const event = await tx.event.findUniqueOrThrow({ where: { id: eventId } });
+        const event = await tx.event.findUnique({ where: { id: eventId } });
+        if (!event) return null;
         await tx.event.update({
           where: { id: eventId },
           data: { seatsAvailable: event.seatsAvailable - tickets },

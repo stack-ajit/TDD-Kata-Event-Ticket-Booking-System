@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import type { TokenService } from '../../lib/tokens.js';
 import { authenticate } from '../../middleware/auth.js';
+import { validateBody, validateParams } from '../../middleware/validate.js';
+import { eventIdParamsSchema } from '../events/event.schemas.js';
 import { createBookingController } from './booking.controller.js';
+import { bookTicketsSchema } from './booking.schemas.js';
 import type { BookingService } from './booking.service.js';
 
 /** Booking routes, mounted at /api. Any logged-in user can book, admins included. */
@@ -9,7 +12,13 @@ export function createBookingsRouter(bookings: BookingService, tokens: TokenServ
   const controller = createBookingController(bookings);
   const router = Router();
 
-  router.post('/events/:id/book', authenticate(tokens), controller.book);
+  router.post(
+    '/events/:id/book',
+    authenticate(tokens),
+    validateParams(eventIdParamsSchema),
+    validateBody(bookTicketsSchema),
+    controller.book,
+  );
 
   return router;
 }
