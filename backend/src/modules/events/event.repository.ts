@@ -23,10 +23,20 @@ export interface EventRepository {
   create(event: NewEvent): Promise<EventRecord>;
   /** Returns null when no event has this id. */
   update(id: string, changes: EventChanges): Promise<EventRecord | null>;
-  /** Events starting strictly after `now`, soonest first. */
-  listUpcoming(now: Date): Promise<EventRecord[]>;
+  /** Events starting strictly after `now` that match every given filter, soonest first. */
+  listUpcoming(now: Date, filters?: EventFilters): Promise<EventRecord[]>;
   /** Deletes the event unless it is missing or any booking references it. */
   delete(id: string): Promise<DeleteResult>;
+}
+
+export interface EventFilters {
+  q?: string;
+  venue?: string;
+  category?: EventCategory;
+  from?: Date;
+  to?: Date;
+  minPrice?: number;
+  maxPrice?: number;
 }
 
 export type DeleteResult = 'deleted' | 'not_found' | 'has_bookings';
@@ -43,9 +53,15 @@ export function createPrismaEventRepository(prisma: PrismaClient): EventReposito
       }
     },
 
-    listUpcoming: (now) =>
+    listUpcoming: (now, filters = {}) =>
       prisma.event.findMany({
-        where: { startsAt: { gt: now } },
+        where: {
+          startsAt: definedOnly({ gt: now, gte: filters.from, lte: filters.to }),
+          priceCents: definedOnly({ gte: filters.minPrice, lte: filters.maxPrice }),
+          ...(filters.q && { name: containsText(filters.q) }),
+          ...(filters.venue && { venue: containsText(filters.venue) }),
+          ...(filters.category && { category: filters.category }),
+        },
         // Code breaks ties so events at the same time always come back in the same order.
         orderBy: [{ startsAt: 'asc' }, { code: 'asc' }],
       }),
@@ -70,5 +86,21 @@ export function createPrismaEventRepository(prisma: PrismaClient): EventReposito
         throw error;
       }
     },
+  };
+}
+
+/**
+ * Case-insensitive "contains" with LIKE wildcards escaped. Prisma passes the
+ * text into ILIKE as-is, so without this a search for "%" or "_" would match
+ * any character instead of the character itself.
+ */
+function containsText(text: string) {
+  return { contains: text.replace(/[\\%_]/g, (char) => `\\${char}`), mode: 'insensitive' as const };
+}
+
+/** Drops undefined keys, so optional filters are left out of the query entirely. */
+function definedOnly<T extends Record<string, unknown>>(filter: T) {
+  return Object.fromEntries(Object.entries(filter).filter(([, value]) => value !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
   };
 }

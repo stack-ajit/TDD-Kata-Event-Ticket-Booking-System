@@ -1,9 +1,14 @@
 import { Router } from 'express';
 import type { TokenService } from '../../lib/tokens.js';
 import { authenticate, requireRole } from '../../middleware/auth.js';
-import { validateBody, validateParams } from '../../middleware/validate.js';
+import { validateBody, validateParams, validateQuery } from '../../middleware/validate.js';
 import { createEventController } from './event.controller.js';
-import { createEventSchema, eventIdParamsSchema, updateEventSchema } from './event.schemas.js';
+import {
+  createEventSchema,
+  eventIdParamsSchema,
+  searchEventsQuerySchema,
+  updateEventSchema,
+} from './event.schemas.js';
 import type { EventService } from './event.service.js';
 
 /**
@@ -19,6 +24,13 @@ export function createEventsRouter(events: EventService, tokens: TokenService): 
   const validId = validateParams(eventIdParamsSchema);
 
   router.get('/', authenticate(tokens), controller.list);
+  // Registered before any /:id route, so "search" is never read as an event id.
+  router.get(
+    '/search',
+    authenticate(tokens),
+    validateQuery(searchEventsQuerySchema),
+    controller.search,
+  );
   router.post('/', ...adminOnly, validateBody(createEventSchema), controller.create);
   router.put('/:id', ...adminOnly, validId, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', ...adminOnly, validId, controller.remove);

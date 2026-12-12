@@ -82,3 +82,24 @@ export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export const eventIdParamsSchema = z.object({
   id: z.uuid({ error: 'Event id must be a UUID.' }),
 });
+
+/** Treats a missing or blank query value as "no filter" (the search form sends empty boxes). */
+function optionalFilter<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    schema.optional(),
+  );
+}
+
+/** Query of GET /api/events/search. Every filter is optional; together they AND. */
+export const searchEventsQuerySchema = z.object({
+  q: optionalFilter(z.string().trim()),
+  venue: optionalFilter(z.string().trim()),
+  category: optionalFilter(category),
+  from: optionalFilter(z.iso.datetime({ offset: true }).transform((value) => new Date(value))),
+  to: optionalFilter(z.iso.datetime({ offset: true }).transform((value) => new Date(value))),
+  minPrice: optionalFilter(z.coerce.number().int()),
+  maxPrice: optionalFilter(z.coerce.number().int()),
+});
+
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;

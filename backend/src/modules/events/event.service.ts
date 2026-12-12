@@ -1,7 +1,7 @@
 import { isUniqueViolation } from '../../db/errors.js';
 import { AppError } from '../../errors/app-error.js';
 import type { CreateEventInput, UpdateEventInput } from './event.schemas.js';
-import type { EventRecord, EventRepository } from './event.repository.js';
+import type { EventFilters, EventRecord, EventRepository } from './event.repository.js';
 
 /** The event as the API returns it. */
 export interface EventResponse {
@@ -36,7 +36,8 @@ export interface EventService {
   create(input: CreateEventInput): Promise<EventResponse>;
   update(id: string, input: UpdateEventInput): Promise<EventResponse>;
   delete(id: string): Promise<void>;
-  listUpcoming(): Promise<EventResponse[]>;
+  /** Upcoming events matching every filter given (none: all upcoming). */
+  listUpcoming(filters?: EventFilters): Promise<EventResponse[]>;
 }
 
 export interface EventServiceDependencies {
@@ -49,9 +50,9 @@ export function createEventService({
   clock = () => new Date(),
 }: EventServiceDependencies): EventService {
   return {
-    async listUpcoming() {
+    async listUpcoming(filters = {}) {
       const now = clock();
-      return (await events.listUpcoming(now)).map((event) => toEventResponse(event, now));
+      return (await events.listUpcoming(now, filters)).map((event) => toEventResponse(event, now));
     },
 
     async create(input) {

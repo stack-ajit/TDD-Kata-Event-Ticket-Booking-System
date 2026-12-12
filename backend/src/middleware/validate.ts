@@ -39,3 +39,19 @@ export function validateParams(schema: ZodType): RequestHandler {
     next(result.success ? undefined : validationError(result.error));
   };
 }
+
+/**
+ * Validates the query string. Express 5 makes req.query read-only, so the
+ * parsed value is stored on res.locals.query for the handler to use.
+ */
+export function validateQuery(schema: ZodType): RequestHandler {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.query);
+    if (!result.success) {
+      next(validationError(result.error));
+      return;
+    }
+    res.locals.query = result.data;
+    next();
+  };
+}

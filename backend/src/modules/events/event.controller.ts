@@ -20,5 +20,9 @@ export function createEventController(events: EventService) {
     res.status(200).json({ data: await events.listUpcoming() });
   };
 
-  return { create, update, remove, list };
+  const search: RequestHandler = async (_req, res) => {
+    res.status(200).json({ data: await events.listUpcoming(res.locals.query) });
+  };
+
+  return { create, update, remove, list, search };
 }
