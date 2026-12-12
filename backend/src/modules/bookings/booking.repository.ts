@@ -33,23 +33,38 @@ export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepo
   return {
     book: ({ userId, eventId, tickets, now }) =>
       prisma.$transaction(async (tx): Promise<BookResult> => {
-        const event = await tx.event.findUnique({ where: { id: eventId } });
-        if (!event) return { kind: 'not_found' };
-        if (event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
-        if (event.seatsAvailable < tickets) {
+        // One conditional UPDATE takes the seats. Postgres locks the row, so a
+        // concurrent booking waits, then re-checks the WHERE against the
+        // committed seat count: two requests can never take the same seat.
+        const { count } = await tx.event.updateMany({
+          where: { id: eventId, startsAt: { gt: now }, seatsAvailable: { gte: tickets } },
+          data: { seatsAvailable: { decrement: tickets } },
+        });
+
+        // No row changed: work out why. Nothing was written, so nothing to undo.
+        if (count === 0) {
+          const event = await tx.event.findUnique({
+            where: { id: eventId },
+            select: { startsAt: true, seatsAvailable: true },
+          });
+          if (!event) return { kind: 'not_found' };
+          if (event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
           return { kind: 'insufficient_seats', seatsAvailable: event.seatsAvailable };
         }
-        await tx.event.update({
+
+        // This transaction now holds the row lock, so the price cannot change
+        // before the booking commits with it.
+        const { priceCents } = await tx.event.findUniqueOrThrow({
           where: { id: eventId },
-          data: { seatsAvailable: event.seatsAvailable - tickets },
+          select: { priceCents: true },
         });
         const booking = await tx.booking.create({
           data: {
             userId,
             eventId,
             tickets,
-            unitPriceCents: event.priceCents,
-            totalPriceCents: BigInt(event.priceCents) * BigInt(tickets),
+            unitPriceCents: priceCents,
+            totalPriceCents: BigInt(priceCents) * BigInt(tickets),
             bookedAt: now,
           },
           select: bookingSelect,
