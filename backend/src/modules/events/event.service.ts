@@ -41,23 +41,11 @@ export interface EventService {
 export function createEventService({ events }: { events: EventRepository }): EventService {
   return {
     async create(input) {
-      try {
-        return toEventResponse(await events.create(input));
-      } catch (error) {
-        // Caught from the unique index, so two concurrent creates cannot both win.
-        if (isUniqueViolation(error)) throw eventCodeTaken();
-        throw error;
-      }
+      return toEventResponse(await withUniqueCode(() => events.create(input)));
     },
 
     async update(id, { seatsAvailable: _never, ...changes }) {
-      let updated;
-      try {
-        updated = await events.update(id, changes);
-      } catch (error) {
-        if (isUniqueViolation(error)) throw eventCodeTaken();
-        throw error;
-      }
+      const updated = await withUniqueCode(() => events.update(id, changes));
       if (!updated) throw eventNotFound();
       return toEventResponse(updated);
     },
@@ -76,8 +64,20 @@ export function createEventService({ events }: { events: EventRepository }): Eve
   };
 }
 
-function eventCodeTaken(): AppError {
-  return new AppError(409, 'EVENT_CODE_TAKEN', 'Another event already uses this code.');
+/**
+ * Runs a write and turns a unique-index violation into 409 EVENT_CODE_TAKEN.
+ * The database decides, not a prior lookup, so two concurrent writes with
+ * the same code cannot both succeed.
+ */
+async function withUniqueCode<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new AppError(409, 'EVENT_CODE_TAKEN', 'Another event already uses this code.');
+    }
+    throw error;
+  }
 }
 
 function eventNotFound(): AppError {

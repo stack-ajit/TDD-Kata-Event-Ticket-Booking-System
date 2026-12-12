@@ -14,7 +14,7 @@ export default defineConfig({
       reporter: ['text', 'html'],
       reportsDirectory: 'coverage',
       include: ['src/**/*.ts'],
-      exclude: ['src/server.ts', 'src/generated/**'],
+      exclude: ['src/server.ts', 'src/scripts/**', 'src/generated/**'],
     },
   },
 });
