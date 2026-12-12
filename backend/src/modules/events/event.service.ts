@@ -17,7 +17,8 @@ export interface EventResponse {
   hasStarted: boolean;
 }
 
-export function toEventResponse(event: EventRecord, now: Date = new Date()): EventResponse {
+/** Maps a stored event to the API shape; `now` decides hasStarted. */
+export function toEventResponse(event: EventRecord, now: Date): EventResponse {
   return {
     id: event.id,
     code: event.code,
@@ -56,13 +57,13 @@ export function createEventService({
     },
 
     async create(input) {
-      return toEventResponse(await withUniqueCode(() => events.create(input)));
+      return toEventResponse(await withUniqueCode(() => events.create(input)), clock());
     },
 
     async update(id, { seatsAvailable: _never, ...changes }) {
       const updated = await withUniqueCode(() => events.update(id, changes));
       if (!updated) throw eventNotFound();
-      return toEventResponse(updated);
+      return toEventResponse(updated, clock());
     },
 
     async delete(id) {
