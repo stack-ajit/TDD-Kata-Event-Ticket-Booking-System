@@ -1,3 +1,5 @@
+import { isUniqueViolation } from '../../db/errors.js';
+import { AppError } from '../../errors/app-error.js';
 import type { CreateEventInput } from './event.schemas.js';
 import type { EventRecord, EventRepository } from './event.repository.js';
 
@@ -37,7 +39,17 @@ export interface EventService {
 export function createEventService({ events }: { events: EventRepository }): EventService {
   return {
     async create(input) {
-      return toEventResponse(await events.create(input));
+      try {
+        return toEventResponse(await events.create(input));
+      } catch (error) {
+        // Caught from the unique index, so two concurrent creates cannot both win.
+        if (isUniqueViolation(error)) throw eventCodeTaken();
+        throw error;
+      }
     },
   };
+}
+
+function eventCodeTaken(): AppError {
+  return new AppError(409, 'EVENT_CODE_TAKEN', 'Another event already uses this code.');
 }

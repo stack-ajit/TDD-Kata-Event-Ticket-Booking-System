@@ -1,16 +1,66 @@
 import { z } from 'zod';
 
+/** Matches the event_category enum in the database. */
 export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'other'] as const;
 
-/** Body of POST /api/events. */
-export const createEventSchema = z.object({
-  code: z.string().trim().toUpperCase(),
-  name: z.string().trim(),
-  venue: z.string().trim(),
-  category: z.enum(EVENT_CATEGORIES),
-  startsAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
-  priceCents: z.number().int(),
-  seatsAvailable: z.number().int(),
+/** The same limits as the events table CHECK constraints. */
+export const EVENT_LIMITS = {
+  maxTextLength: 150,
+  maxPriceCents: 10_000_000,
+  maxSeats: 100_000,
+} as const;
+
+const code = z
+  .string({ error: 'Code is required.' })
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9-]{3,32}$/, {
+    error: 'Code must be 3 to 32 characters: letters, digits and hyphens.',
+  });
+
+function text(label: string) {
+  return z
+    .string({ error: `${label} is required.` })
+    .trim()
+    .min(1, { error: `${label} is required.` })
+    .max(EVENT_LIMITS.maxTextLength, {
+      error: `${label} must be at most ${EVENT_LIMITS.maxTextLength} characters.`,
+    });
+}
+
+const category = z.enum(EVENT_CATEGORIES, {
+  error: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}.`,
+});
+
+/** An ISO 8601 date-time with a time zone, strictly in the future. */
+const startsAt = z.iso
+  .datetime({ offset: true, error: 'Start time must be an ISO 8601 date-time.' })
+  .transform((value) => new Date(value))
+  .refine((date) => date.getTime() > Date.now(), { error: 'Start time must be in the future.' });
+
+const priceCents = z
+  .number({ error: 'Price must be a whole number of cents.' })
+  .int({ error: 'Price must be a whole number of cents.' })
+  .min(0, { error: 'Price cannot be negative.' })
+  .max(EVENT_LIMITS.maxPriceCents, {
+    error: `Price must be at most ${EVENT_LIMITS.maxPriceCents} cents.`,
+  });
+
+const seatsAvailable = z
+  .number({ error: 'Seats must be a whole number.' })
+  .int({ error: 'Seats must be a whole number.' })
+  .min(0, { error: 'Seats cannot be negative.' })
+  .max(EVENT_LIMITS.maxSeats, { error: `Seats must be at most ${EVENT_LIMITS.maxSeats}.` });
+
+/** Body of POST /api/events. Unknown fields are rejected, not ignored. */
+export const createEventSchema = z.strictObject({
+  code,
+  name: text('Name'),
+  venue: text('Venue'),
+  category,
+  startsAt,
+  priceCents,
+  seatsAvailable,
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
