@@ -1,3 +1,5 @@
+import { isUniqueViolation } from '../../db/errors.js';
+import { AppError } from '../../errors/app-error.js';
 import type { PasswordHasher } from '../../lib/password.js';
 import type { Role, TokenService } from '../../lib/tokens.js';
 import type { RegisterInput } from './auth.schemas.js';
@@ -34,7 +36,13 @@ export function createAuthService({ users, hasher, tokens }: AuthServiceDeps): A
   return {
     async register({ name, email, password }) {
       const passwordHash = await hasher.hash(password);
-      const user = await users.create({ name, email, passwordHash });
+      const user = await users.create({ name, email, passwordHash }).catch((error: unknown) => {
+        // The UNIQUE index decides, so two simultaneous sign-ups cannot both succeed.
+        if (isUniqueViolation(error)) {
+          throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
+        }
+        throw error;
+      });
       const token = await tokens.sign({ id: user.id, role: user.role });
       return { user: toPublicUser(user), token };
     },
