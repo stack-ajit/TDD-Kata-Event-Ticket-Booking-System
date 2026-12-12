@@ -4,8 +4,8 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 2 of 12 complete.** API skeleton and database schema are in place. No
-> booking features exist yet. This README grows with each phase, and every section below
+> **Status: Phase 3 of 12 complete.** Users can register and log in. Event and booking
+> features do not exist yet. This README grows with each phase, and every section below
 > marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
@@ -49,7 +49,7 @@ This starts PostgreSQL 16 on port 5432 with two databases: `ticketing` for devel
 
 ```bash
 cd backend
-cp .env.example .env    # Windows cmd: copy .env.example .env
+cp .env.example .env    # Windows cmd: copy .env.example .env, then set JWT_SECRET
 npm ci                  # also generates the Prisma client
 npm run db:deploy       # apply migrations to the development database
 npm test
@@ -75,7 +75,15 @@ _Pending (Phase 10)._
 
 ## API documentation
 
-_Pending (Phase 9)._ Swagger UI will be served at `http://localhost:4000/api/docs`.
+Full OpenAPI docs are pending (Phase 9). Endpoints available so far:
+
+| Method | Path                 | Body                        | Success                |
+| ------ | -------------------- | --------------------------- | ---------------------- |
+| GET    | `/api/health`        | none                        | 200 `{ status: "ok" }` |
+| POST   | `/api/auth/register` | `{ name, email, password }` | 201 `{ user, token }`  |
+| POST   | `/api/auth/login`    | `{ email, password }`       | 200 `{ user, token }`  |
+
+Errors always use `{ "error": { "code", "message", "details" } }`. Swagger UI will be served at `http://localhost:4000/api/docs`.
 
 ## Test report
 
