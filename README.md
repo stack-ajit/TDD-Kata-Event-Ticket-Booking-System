@@ -4,8 +4,9 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 3 of 12 complete.** Users can register and log in. Event and booking
-> features do not exist yet. This README grows with each phase, and every section below
+> **Status: Phase 4 of 12 complete.** Users can register and log in, and the API has its
+> security layer (token checks, admin-only checks, security headers, CORS, rate limiting).
+> Event and booking features do not exist yet. This README grows with each phase, and every section below
 > marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
@@ -84,6 +85,20 @@ Full OpenAPI docs are pending (Phase 9). Endpoints available so far:
 | POST   | `/api/auth/login`    | `{ email, password }`       | 200 `{ user, token }`  |
 
 Errors always use `{ "error": { "code", "message", "details" } }`. Swagger UI will be served at `http://localhost:4000/api/docs`.
+
+### Security
+
+- Protected routes (from Phase 5) need `Authorization: Bearer <token>`. Tokens are HS256 JWTs
+  that expire after one hour; the signature, expiry, user id and role are all checked.
+- A missing, malformed, invalid or expired token gets `401 UNAUTHENTICATED`. A valid token
+  without the admin role on an admin route gets `403 FORBIDDEN`.
+- `/api/auth/*` is rate limited per IP: 10 requests per 15 minutes by default
+  (`AUTH_RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_WINDOW_MS`). Over the limit:
+  `429 RATE_LIMITED` with a `Retry-After` header.
+- CORS allows only `CORS_ORIGIN` (the frontend). CORS controls which websites a browser lets
+  read the API's responses; it is not authentication, so every protected route still checks
+  the token.
+- helmet adds standard security headers and removes `X-Powered-By`.
 
 ## Test report
 
