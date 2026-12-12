@@ -4,9 +4,10 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 5 of 12 complete.** Users can register and log in; admins can create, edit
-> and delete events, behind the security layer (token checks, admin-only checks, security
-> headers, CORS, rate limiting). Listing, search and booking do not exist yet. This README grows with each phase, and every section below
+> **Status: Phase 6 of 12 complete.** Users can register, log in, list upcoming events and
+> search them; admins can create, edit and delete events. Everything sits behind the security
+> layer (token checks, admin-only checks, security headers, CORS, rate limiting). Booking does
+> not exist yet. This README grows with each phase, and every section below
 > marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
@@ -80,14 +81,16 @@ _Pending (Phase 10)._
 
 Full OpenAPI docs are pending (Phase 9). Endpoints available so far:
 
-| Method | Path                 | Body                        | Success                |
-| ------ | -------------------- | --------------------------- | ---------------------- |
-| GET    | `/api/health`        | none                        | 200 `{ status: "ok" }` |
-| POST   | `/api/auth/register` | `{ name, email, password }` | 201 `{ user, token }`  |
-| POST   | `/api/auth/login`    | `{ email, password }`       | 200 `{ user, token }`  |
-| POST   | `/api/events`        | event (see below), admin    | 201 event              |
-| PUT    | `/api/events/:id`    | event without seats, admin  | 200 event              |
-| DELETE | `/api/events/:id`    | none, admin                 | 204                    |
+| Method | Path                 | Body                        | Success                 |
+| ------ | -------------------- | --------------------------- | ----------------------- |
+| GET    | `/api/health`        | none                        | 200 `{ status: "ok" }`  |
+| POST   | `/api/auth/register` | `{ name, email, password }` | 201 `{ user, token }`   |
+| POST   | `/api/auth/login`    | `{ email, password }`       | 200 `{ user, token }`   |
+| GET    | `/api/events`        | none, any logged-in user    | 200 `{ data: [event] }` |
+| GET    | `/api/events/search` | query filters, any user     | 200 `{ data: [event] }` |
+| POST   | `/api/events`        | event (see below), admin    | 201 event               |
+| PUT    | `/api/events/:id`    | event without seats, admin  | 200 event               |
+| DELETE | `/api/events/:id`    | none, admin                 | 204                     |
 
 **Event body:** `{ code, name, venue, category, startsAt, priceCents, seatsAvailable }`, all
 required. `code` is 3 to 32 letters, digits or hyphens (stored uppercase, unique); `name` and
@@ -100,6 +103,13 @@ and `hasStarted`.
 through bookings and add-seats). Events with bookings can be rescheduled, but only to a future
 time. **DELETE** is refused with `409 EVENT_HAS_BOOKINGS` if the event has any booking,
 cancelled ones included.
+
+**Listing and search** return only events starting after now, soonest first; sold-out events
+are included with `isSoldOut: true`. Search filters are all optional and combine with AND:
+`q` (part of the name) and `venue` (part of the venue), both case-insensitive with `%` and `_`
+matched literally; `category`; `from` and `to` (ISO 8601 date-times, inclusive);
+`minPrice` and `maxPrice` (whole cents, inclusive). Empty values are ignored. Unknown parameters,
+invalid values and reversed ranges are a 400. There is no pagination.
 
 Event errors: `400 VALIDATION_ERROR` (with field details, including a malformed `:id`),
 `404 NOT_FOUND`, `409 EVENT_CODE_TAKEN`, `409 EVENT_HAS_BOOKINGS`.
