@@ -4,6 +4,7 @@ import { resetDatabase, sqlErrorCode, testPool } from '../../helpers/db.js';
 const UNIQUE_VIOLATION = '23505';
 const CHECK_VIOLATION = '23514';
 const INVALID_ENUM_VALUE = '22P02';
+const VALUE_TOO_LONG = '22001';
 
 interface EventRow {
   code: string;
@@ -64,11 +65,15 @@ describe('events table constraints', () => {
   it.each([
     ['lowercase', 'rock-01'],
     ['too short', 'AB'],
-    ['too long', 'A'.repeat(33)],
     ['spaces', 'ROCK 01'],
     ['symbols', 'ROCK_01!'],
   ])('rejects an event code that is %s', async (_label, code) => {
     expect(await sqlErrorCode(...insertEventSql({ code }))).toBe(CHECK_VIOLATION);
+  });
+
+  it('rejects an event code longer than 32 characters', async () => {
+    // VARCHAR(32) rejects it before the CHECK runs, with "value too long".
+    expect(await sqlErrorCode(...insertEventSql({ code: 'A'.repeat(33) }))).toBe(VALUE_TOO_LONG);
   });
 
   it('accepts the boundary values for price and seats', async () => {
