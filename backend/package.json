@@ -28,6 +28,7 @@
     "db:reset": "prisma migrate reset"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "13.1.0",
     "@eslint/js": "10.0.1",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
@@ -36,6 +37,8 @@
     "@types/supertest": "7.2.1",
     "@types/swagger-ui-express": "4.1.8",
     "@vitest/coverage-v8": "5.1.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.2.0",
     "globals": "17.15.0",
@@ -45,7 +48,8 @@
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
