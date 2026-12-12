@@ -4,6 +4,7 @@ import { authenticate, requireRole } from '../../middleware/auth.js';
 import { validateBody, validateParams, validateQuery } from '../../middleware/validate.js';
 import { createEventController } from './event.controller.js';
 import {
+  addSeatsSchema,
   createEventSchema,
   eventIdParamsSchema,
   searchEventsQuerySchema,
@@ -34,6 +35,13 @@ export function createEventsRouter(events: EventService, tokens: TokenService): 
   router.post('/', ...adminOnly, validateBody(createEventSchema), controller.create);
   router.put('/:id', ...adminOnly, validId, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', ...adminOnly, validId, controller.remove);
+  router.post(
+    '/:id/add-seats',
+    ...adminOnly,
+    validId,
+    validateBody(addSeatsSchema),
+    controller.addSeats,
+  );
 
   return router;
 }

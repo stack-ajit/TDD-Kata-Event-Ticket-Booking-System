@@ -25,6 +25,8 @@ export interface EventRepository {
   update(id: string, changes: EventChanges): Promise<EventRecord | null>;
   /** Events starting strictly after `now` that match every given filter, soonest first. */
   listUpcoming(now: Date, filters?: EventFilters): Promise<EventRecord[]>;
+  /** Adds seats unless the event has started or the total would pass `maxSeats`. */
+  addSeats(id: string, seats: number, now: Date, maxSeats: number): Promise<AddSeatsResult>;
   /** Deletes the event unless it is missing or any booking references it. */
   delete(id: string): Promise<DeleteResult>;
 }
@@ -38,6 +40,13 @@ export interface EventFilters {
   minPrice?: number;
   maxPrice?: number;
 }
+
+/** What happened to an add-seats attempt. Anything but 'added' changed nothing. */
+export type AddSeatsResult =
+  | { kind: 'added'; event: EventRecord }
+  | { kind: 'not_found' }
+  | { kind: 'started' }
+  | { kind: 'limit_exceeded'; room: number };
 
 export type DeleteResult = 'deleted' | 'not_found' | 'has_bookings';
 
@@ -64,6 +73,21 @@ export function createPrismaEventRepository(prisma: PrismaClient): EventReposito
         },
         // Code breaks ties so events at the same time always come back in the same order.
         orderBy: [{ startsAt: 'asc' }, { code: 'asc' }],
+      }),
+
+    addSeats: (id, seats, now, maxSeats) =>
+      prisma.$transaction(async (tx): Promise<AddSeatsResult> => {
+        // One conditional UPDATE, like booking: the row lock makes a
+        // concurrent add-seats re-check the limit against the committed count.
+        const { count } = await tx.event.updateMany({
+          where: { id, startsAt: { gt: now }, seatsAvailable: { lte: maxSeats - seats } },
+          data: { seatsAvailable: { increment: seats } },
+        });
+        const event = await tx.event.findUnique({ where: { id } });
+        if (!event) return { kind: 'not_found' };
+        if (count === 1) return { kind: 'added', event };
+        if (event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
+        return { kind: 'limit_exceeded', room: maxSeats - event.seatsAvailable };
       }),
 
     async delete(id) {

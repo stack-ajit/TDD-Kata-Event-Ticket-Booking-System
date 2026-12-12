@@ -1,6 +1,6 @@
 import { isUniqueViolation } from '../../db/errors.js';
 import { AppError } from '../../errors/app-error.js';
-import type { CreateEventInput, UpdateEventInput } from './event.schemas.js';
+import { EVENT_LIMITS, type CreateEventInput, type UpdateEventInput } from './event.schemas.js';
 import type { EventFilters, EventRecord, EventRepository } from './event.repository.js';
 
 /** The event as the API returns it. */
@@ -37,6 +37,7 @@ export interface EventService {
   create(input: CreateEventInput): Promise<EventResponse>;
   update(id: string, input: UpdateEventInput): Promise<EventResponse>;
   delete(id: string): Promise<void>;
+  addSeats(id: string, seats: number): Promise<EventResponse>;
   /** Upcoming events matching every filter given (none: all upcoming). */
   listUpcoming(filters?: EventFilters): Promise<EventResponse[]>;
 }
@@ -64,6 +65,21 @@ export function createEventService({
       const updated = await withUniqueCode(() => events.update(id, changes));
       if (!updated) throw eventNotFound();
       return toEventResponse(updated, clock());
+    },
+
+    async addSeats(id, seats) {
+      const now = clock();
+      const result = await events.addSeats(id, seats, now, EVENT_LIMITS.maxSeats);
+      switch (result.kind) {
+        case 'added':
+          return toEventResponse(result.event, now);
+        case 'not_found':
+          throw eventNotFound();
+        case 'started':
+          throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
+        case 'limit_exceeded':
+          throw new AppError(409, 'SEAT_LIMIT_EXCEEDED', seatLimitMessage(result.room));
+      }
     },
 
     async delete(id) {
@@ -99,4 +115,11 @@ async function withUniqueCode<T>(write: () => Promise<T>): Promise<T> {
 /** 404 for an event id that does not exist; shared with the bookings module. */
 export function eventNotFound(): AppError {
   return new AppError(404, 'NOT_FOUND', 'Event not found.');
+}
+
+function seatLimitMessage(room: number): string {
+  const limit = EVENT_LIMITS.maxSeats.toLocaleString('en-US');
+  if (room <= 0) return `This event already has the maximum of ${limit} seats.`;
+  const seats = room === 1 ? '1 more seat' : `${room} more seats`;
+  return `Only ${seats} can be added; the limit is ${limit}.`;
 }

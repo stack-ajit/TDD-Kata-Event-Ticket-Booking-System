@@ -24,5 +24,9 @@ export function createEventController(events: EventService) {
     res.status(200).json({ data: await events.listUpcoming(res.locals.query) });
   };
 
-  return { create, update, remove, list, search };
+  const addSeats: RequestHandler = async (req, res) => {
+    res.status(200).json(await events.addSeats(req.params.id as string, req.body.seats));
+  };
+
+  return { create, update, remove, list, search, addSeats };
 }

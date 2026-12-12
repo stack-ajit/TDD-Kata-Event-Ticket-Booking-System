@@ -83,6 +83,15 @@ export const eventIdParamsSchema = z.object({
   id: z.uuid({ error: 'Event id must be a UUID.' }),
 });
 
+/** POST /api/events/:id/add-seats body: same strictness as booking tickets. */
+export const addSeatsSchema = z.strictObject({
+  seats: z
+    .number({ error: 'Seats must be a whole number.' })
+    .int({ error: 'Seats must be a whole number.' })
+    .min(1, { error: 'Seats must be at least 1.' })
+    .max(EVENT_LIMITS.maxSeats, { error: `Seats must be at most ${EVENT_LIMITS.maxSeats}.` }),
+});
+
 /** Treats a missing or blank query value as "no filter" (the search form sends empty boxes). */
 function optionalFilter<T extends z.ZodType>(schema: T) {
   return z.preprocess(
