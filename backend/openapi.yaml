@@ -1,5 +1,1060 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Event Ticket Booking API
-  version: 0.1.0
-paths: {}
+  version: 0.9.0
+  summary: Browse events, book tickets and manage events (Incubyte TDD kata).
+  description: |
+    REST API for the Event Ticket Booking System.
+
+    **Authentication.** Sign up or log in to get a JWT, then send it as
+    `Authorization: Bearer <token>`. Tokens are HS256 and expire after 1 hour.
+    Only `/api/health`, `/api/auth/register` and `/api/auth/login` work without one.
+
+    **Roles.** `user` accounts browse, book and cancel their own bookings.
+    `admin` accounts can also create, edit and delete events and add seats
+    (marked `x-required-role: admin`). Admins are created by the seed script,
+    never by sign-up. A valid token with the wrong role gets `403 FORBIDDEN`.
+
+    **Request bodies** are JSON in UTF-8, at most 10 KB. Event, booking and
+    add-seats bodies reject unknown fields; sign-up and login ignore them.
+
+    **Money** is in whole cents (integers). A booking stores the unit price
+    at the time of booking, so later price changes do not affect it.
+
+    **Errors** always use `{ "error": { "code", "message", "details" } }`.
+    `details` lists one `{ field, message }` per invalid field for
+    `VALIDATION_ERROR` and is empty otherwise.
+
+    **Rate limit.** `/api/auth/*` is limited per IP address (default 10
+    requests per 15 minutes, set by `AUTH_RATE_LIMIT_MAX` and
+    `AUTH_RATE_LIMIT_WINDOW_MS`) and answers `429 RATE_LIMITED` beyond that.
+servers:
+  - url: /
+    description: The server that serves these docs
+security:
+  - bearerAuth: []
+tags:
+  - name: Health
+    description: Liveness check
+  - name: Auth
+    description: Sign up and log in
+  - name: Events
+    description: Browse and search events; admins manage them
+  - name: Bookings
+    description: Book tickets, list and cancel your bookings
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Check that the API is running
+      description: Public. Does not touch the database.
+      security: []
+      responses:
+        '200':
+          description: The API is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status:
+                    const: ok
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Create a user account
+      description: |
+        Public. Creates a `user` account (never an admin: a `role` field is
+        ignored) and returns a token, so the caller is logged in at once.
+        The email is trimmed and lowercased before it is stored.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created; the caller is logged in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          description: '`EMAIL_TAKEN`: an account with this email already exists.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: EMAIL_TAKEN
+                  message: An account with this email already exists.
+                  details: []
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Log in and get a token
+      description: |
+        Public. A wrong password and an unknown email get the same answer,
+        in about the same time, so the response does not reveal which
+        emails have accounts.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Logged in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: '`INVALID_CREDENTIALS`: the email or password is wrong.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: INVALID_CREDENTIALS
+                  message: Email or password is incorrect.
+                  details: []
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/events:
+    get:
+      tags: [Events]
+      operationId: listEvents
+      summary: List upcoming events
+      description: |
+        Any logged-in user. Returns events that have not started yet,
+        soonest first (ties by code). Sold-out events are included, with
+        `isSoldOut: true`. Query parameters are ignored; use
+        `/api/events/search` to filter.
+      responses:
+        '200':
+          description: Upcoming events.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventList'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [Events]
+      operationId: createEvent
+      summary: Create an event
+      description: Admin only. The code is trimmed, uppercased and must be unique.
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEventRequest'
+      responses:
+        '201':
+          description: Event created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/EventCodeTaken'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/events/search:
+    get:
+      tags: [Events]
+      operationId: searchEvents
+      summary: Search upcoming events
+      description: |
+        Any logged-in user. Searches upcoming events only. Every filter is
+        optional; given filters combine with AND, and a blank value means
+        "no filter". Text filters are case-insensitive "contains" matches
+        (`%` and `_` are matched literally). Unknown parameters, such as
+        `page`, are rejected with 400. Ranges must run forwards
+        (`from` <= `to`, `minPrice` <= `maxPrice`).
+      parameters:
+        - name: q
+          in: query
+          description: Text the event name must contain.
+          schema:
+            type: string
+            maxLength: 150
+        - name: venue
+          in: query
+          description: Text the venue must contain.
+          schema:
+            type: string
+            maxLength: 150
+        - name: category
+          in: query
+          schema:
+            $ref: '#/components/schemas/EventCategory'
+        - name: from
+          in: query
+          description: Earliest start time (inclusive), ISO 8601 with a time zone.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          description: Latest start time (inclusive), ISO 8601 with a time zone.
+          schema:
+            type: string
+            format: date-time
+        - name: minPrice
+          in: query
+          description: Lowest price in cents (inclusive). Digits only.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000000
+        - name: maxPrice
+          in: query
+          description: Highest price in cents (inclusive). Digits only.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 10000000
+      responses:
+        '200':
+          description: Matching upcoming events, soonest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventList'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/events/{id}:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    put:
+      tags: [Events]
+      operationId: updateEvent
+      summary: Replace an event's details
+      description: |
+        Admin only. Replaces every field except seats; send all of them.
+        Seats cannot be changed here (a `seatsAvailable` field is rejected):
+        use `POST /api/events/{id}/add-seats`. Existing bookings keep the
+        unit price they were booked at.
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEventRequest'
+      responses:
+        '200':
+          description: Event updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '409':
+          $ref: '#/components/responses/EventCodeTaken'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [Events]
+      operationId: deleteEvent
+      summary: Delete an event
+      description: |
+        Admin only. An event that has any booking, confirmed or cancelled,
+        cannot be deleted, so booking history is never lost.
+      x-required-role: admin
+      responses:
+        '204':
+          description: Event deleted. No body.
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '409':
+          description: '`EVENT_HAS_BOOKINGS`: the event has bookings and cannot be deleted.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: EVENT_HAS_BOOKINGS
+                  message: This event has bookings and cannot be deleted.
+                  details: []
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/events/{id}/add-seats:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    post:
+      tags: [Events]
+      operationId: addSeats
+      summary: Add seats to an event
+      description: |
+        Admin only. Adds seats to an event that has not started. The total
+        can never exceed 100,000; a request that would pass it is refused
+        whole, and the message says how many seats can still be added.
+      x-required-role: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddSeatsRequest'
+      responses:
+        '200':
+          description: Seats added; the updated event.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '409':
+          description: |
+            `EVENT_STARTED`: the event has already started, or
+            `SEAT_LIMIT_EXCEEDED`: the total would pass 100,000 seats.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                started:
+                  value:
+                    error:
+                      code: EVENT_STARTED
+                      message: This event has already started.
+                      details: []
+                limit:
+                  value:
+                    error:
+                      code: SEAT_LIMIT_EXCEEDED
+                      message: Only 250 more seats can be added; the limit is 100,000.
+                      details: []
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/events/{id}/book:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    post:
+      tags: [Bookings]
+      operationId: bookTickets
+      summary: Book tickets for an event
+      description: |
+        Any logged-in user, admins included. Books tickets for an event that
+        has not started. Seats are taken in one atomic database update, so
+        concurrent requests can never oversell. There is no per-booking
+        limit beyond the seats left (and 100,000).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookTicketsRequest'
+      responses:
+        '201':
+          description: Booked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: |
+            `UNAUTHENTICATED`: no token, an invalid or expired token, or the
+            account behind a still-valid token no longer exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noToken:
+                  value:
+                    error:
+                      code: UNAUTHENTICATED
+                      message: Authentication required.
+                      details: []
+                deletedAccount:
+                  value:
+                    error:
+                      code: UNAUTHENTICATED
+                      message: This account no longer exists.
+                      details: []
+        '404':
+          $ref: '#/components/responses/EventNotFound'
+        '409':
+          description: |
+            `EVENT_STARTED`: the event has already started, or
+            `INSUFFICIENT_SEATS`: fewer seats are left than requested.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                started:
+                  value:
+                    error:
+                      code: EVENT_STARTED
+                      message: This event has already started.
+                      details: []
+                notEnough:
+                  value:
+                    error:
+                      code: INSUFFICIENT_SEATS
+                      message: Only 2 seats are available.
+                      details: []
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/bookings/me:
+    get:
+      tags: [Bookings]
+      operationId: listMyBookings
+      summary: List your bookings
+      description: |
+        Any logged-in user. Only the caller's own bookings, confirmed and
+        cancelled, newest first.
+      responses:
+        '200':
+          description: The caller's bookings.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MyBooking'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/bookings/{id}/cancel:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Booking id (UUID).
+        schema:
+          type: string
+          format: uuid
+    post:
+      tags: [Bookings]
+      operationId: cancelBooking
+      summary: Cancel one of your bookings
+      description: |
+        The booking's owner only (admins cannot cancel other people's
+        bookings). The event must not have started. The seats return to
+        the event in the same transaction. No request body.
+      responses:
+        '200':
+          description: Cancelled; the updated booking.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyBooking'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: '`FORBIDDEN`: the booking belongs to someone else.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: FORBIDDEN
+                  message: You can only cancel your own bookings.
+                  details: []
+        '404':
+          description: '`NOT_FOUND`: no booking has this id.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: Booking not found.
+                  details: []
+        '409':
+          description: |
+            `ALREADY_CANCELLED`: the booking is already cancelled, or
+            `EVENT_STARTED`: the event has already started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                alreadyCancelled:
+                  value:
+                    error:
+                      code: ALREADY_CANCELLED
+                      message: This booking is already cancelled.
+                      details: []
+                started:
+                  value:
+                    error:
+                      code: EVENT_STARTED
+                      message: This event has already started.
+                      details: []
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: The token from register or login. Expires after 1 hour.
+
+  parameters:
+    EventId:
+      name: id
+      in: path
+      required: true
+      description: Event id (UUID).
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    ErrorCode:
+      type: string
+      description: Machine-readable error code. The HTTP status is listed with each response.
+      enum:
+        - ALREADY_CANCELLED
+        - EMAIL_TAKEN
+        - EVENT_CODE_TAKEN
+        - EVENT_HAS_BOOKINGS
+        - EVENT_STARTED
+        - FORBIDDEN
+        - INSUFFICIENT_SEATS
+        - INTERNAL_ERROR
+        - INVALID_CREDENTIALS
+        - NOT_FOUND
+        - PAYLOAD_TOO_LARGE
+        - RATE_LIMITED
+        - SEAT_LIMIT_EXCEEDED
+        - UNAUTHENTICATED
+        - UNSUPPORTED_MEDIA_TYPE
+        - VALIDATION_ERROR
+
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, details]
+          properties:
+            code:
+              $ref: '#/components/schemas/ErrorCode'
+            message:
+              type: string
+              description: Human-readable; safe to show to users.
+            details:
+              type: array
+              description: One entry per invalid field for VALIDATION_ERROR; empty otherwise.
+              items:
+                type: object
+                additionalProperties: false
+                required: [field, message]
+                properties:
+                  field:
+                    type: string
+                    description: Dotted path of the field, such as `tickets`; empty for the whole body.
+                  message:
+                    type: string
+
+    Role:
+      type: string
+      enum: [user, admin]
+
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+
+    AuthResponse:
+      type: object
+      additionalProperties: false
+      required: [user, token]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          description: JWT (HS256), valid for 1 hour.
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Trimmed; 1 to 100 characters.
+          example: Asha Rao
+        email:
+          type: string
+          format: email
+          description: Trimmed and lowercased; must be unique.
+          example: asha@example.com
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          description: |
+            At least 8 characters and at most 72 bytes in UTF-8 (bcrypt reads
+            only 72 bytes), so non-ASCII characters count for more than one.
+          example: correct-horse-battery
+        role:
+          description: Ignored. Sign-up always creates a `user`.
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: asha@example.com
+        password:
+          type: string
+          minLength: 1
+          maxLength: 72
+          description: At most 72 bytes in UTF-8.
+          example: correct-horse-battery
+
+    EventCategory:
+      type: string
+      enum: [concert, conference, sports, theatre, other]
+
+    Event:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          id,
+          code,
+          name,
+          venue,
+          category,
+          startsAt,
+          priceCents,
+          seatsAvailable,
+          isSoldOut,
+          hasStarted,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          example: ROCK-2099-01
+        name:
+          type: string
+          example: Rock Night
+        venue:
+          type: string
+          example: NSCI Dome
+        category:
+          $ref: '#/components/schemas/EventCategory'
+        startsAt:
+          type: string
+          format: date-time
+        priceCents:
+          type: integer
+          description: Ticket price in cents.
+          example: 150000
+        seatsAvailable:
+          type: integer
+          description: Seats still free to book.
+        isSoldOut:
+          type: boolean
+          description: True when no seats are left.
+        hasStarted:
+          type: boolean
+          description: True once the start time has passed.
+
+    EventList:
+      type: object
+      additionalProperties: false
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+
+    CreateEventRequest:
+      type: object
+      additionalProperties: false
+      required: [code, name, venue, category, startsAt, priceCents, seatsAvailable]
+      properties:
+        code:
+          type: string
+          pattern: '^\s*[A-Za-z0-9-]{3,32}\s*$'
+          description: 3 to 32 letters, digits or hyphens. Trimmed and uppercased; unique.
+          example: ROCK-2099-01
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+          description: Trimmed; 1 to 150 characters.
+          example: Rock Night
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 150
+          description: Trimmed; 1 to 150 characters.
+          example: NSCI Dome
+        category:
+          $ref: '#/components/schemas/EventCategory'
+        startsAt:
+          type: string
+          format: date-time
+          description: ISO 8601 with a time zone; must be in the future.
+          example: '2099-06-15T18:30:00.000Z'
+        priceCents:
+          type: integer
+          minimum: 0
+          maximum: 10000000
+          description: Whole cents, 0 (free) to 10,000,000.
+          example: 150000
+        seatsAvailable:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          description: Initial seats, 0 to 100,000.
+          example: 120
+
+    UpdateEventRequest:
+      type: object
+      additionalProperties: false
+      required: [code, name, venue, category, startsAt, priceCents]
+      description: The same fields and rules as creating an event, without seats.
+      properties:
+        code:
+          $ref: '#/components/schemas/CreateEventRequest/properties/code'
+        name:
+          $ref: '#/components/schemas/CreateEventRequest/properties/name'
+        venue:
+          $ref: '#/components/schemas/CreateEventRequest/properties/venue'
+        category:
+          $ref: '#/components/schemas/EventCategory'
+        startsAt:
+          $ref: '#/components/schemas/CreateEventRequest/properties/startsAt'
+        priceCents:
+          $ref: '#/components/schemas/CreateEventRequest/properties/priceCents'
+
+    AddSeatsRequest:
+      type: object
+      additionalProperties: false
+      required: [seats]
+      properties:
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          description: Seats to add, a JSON integer (not a string).
+          example: 50
+
+    BookTicketsRequest:
+      type: object
+      additionalProperties: false
+      required: [tickets]
+      properties:
+        tickets:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          description: Tickets to book, a JSON integer (not a string).
+          example: 2
+
+    BookingStatus:
+      type: string
+      enum: [confirmed, cancelled]
+
+    BookingFields:
+      description: Fields shared by every booking response.
+      type: object
+      required: [id, event, tickets, unitPriceCents, totalPriceCents, status, bookedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        event:
+          type: object
+          additionalProperties: false
+          required: [id, code, name, startsAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            code:
+              type: string
+            name:
+              type: string
+            startsAt:
+              type: string
+              format: date-time
+        tickets:
+          type: integer
+          minimum: 1
+        unitPriceCents:
+          type: integer
+          description: Price per ticket when booked, in cents.
+        totalPriceCents:
+          type: integer
+          description: tickets x unitPriceCents, in cents.
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        bookedAt:
+          type: string
+          format: date-time
+
+    Booking:
+      description: A booking, as returned when it is made.
+      allOf:
+        - $ref: '#/components/schemas/BookingFields'
+      unevaluatedProperties: false
+
+    MyBooking:
+      description: A booking as its owner sees it, with cancellation details.
+      allOf:
+        - $ref: '#/components/schemas/BookingFields'
+      unevaluatedProperties: false
+      required: [cancelledAt, canCancel]
+      properties:
+        cancelledAt:
+          type: [string, 'null']
+          format: date-time
+        canCancel:
+          type: boolean
+          description: True while the booking is confirmed and the event has not started.
+
+  responses:
+    ValidationError:
+      description: |
+        `VALIDATION_ERROR`: the body, query or id is invalid, unknown fields
+        were sent, or the body is not valid JSON.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Request is invalid.
+              details:
+                - field: tickets
+                  message: Tickets must be a whole number.
+    Unauthenticated:
+      description: '`UNAUTHENTICATED`: no token, or the token is invalid or expired.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: UNAUTHENTICATED
+              message: Authentication required.
+              details: []
+    Forbidden:
+      description: '`FORBIDDEN`: the token is valid but the account is not an admin.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: FORBIDDEN
+              message: You do not have permission to do this.
+              details: []
+    EventNotFound:
+      description: '`NOT_FOUND`: no event has this id.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: NOT_FOUND
+              message: Event not found.
+              details: []
+    EventCodeTaken:
+      description: '`EVENT_CODE_TAKEN`: another event already uses this code.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: EVENT_CODE_TAKEN
+              message: Another event already uses this code.
+              details: []
+    PayloadTooLarge:
+      description: '`PAYLOAD_TOO_LARGE`: the JSON body is over 10 KB.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: PAYLOAD_TOO_LARGE
+              message: Request body must be at most 10 KB.
+              details: []
+    UnsupportedMediaType:
+      description: '`UNSUPPORTED_MEDIA_TYPE`: the JSON body declares a charset other than UTF-8.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: UNSUPPORTED_MEDIA_TYPE
+              message: Request body must be JSON encoded as UTF-8.
+              details: []
+    RateLimited:
+      description: '`RATE_LIMITED`: too many requests to /api/auth from this IP address.'
+      headers:
+        RateLimit:
+          description: Remaining requests and seconds until the window resets (IETF draft 8).
+          schema:
+            type: string
+        RateLimit-Policy:
+          description: The limit and window (IETF draft 8).
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: RATE_LIMITED
+              message: Too many requests. Please try again later.
+              details: []
+    InternalError:
+      description: '`INTERNAL_ERROR`: an unexpected server error. Details are logged, never returned.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: INTERNAL_ERROR
+              message: Something went wrong.
+              details: []
