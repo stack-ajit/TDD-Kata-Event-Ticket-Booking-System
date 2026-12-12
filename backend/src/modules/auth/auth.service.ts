@@ -2,7 +2,7 @@ import { isUniqueViolation } from '../../db/errors.js';
 import { AppError } from '../../errors/app-error.js';
 import type { PasswordHasher } from '../../lib/password.js';
 import type { Role, TokenService } from '../../lib/tokens.js';
-import type { RegisterInput } from './auth.schemas.js';
+import type { LoginInput, RegisterInput } from './auth.schemas.js';
 import type { UserRecord, UserRepository } from './user.repository.js';
 
 /** What the API returns for a user: never the password hash. */
@@ -20,6 +20,7 @@ export interface AuthResult {
 
 export interface AuthService {
   register(input: RegisterInput): Promise<AuthResult>;
+  login(input: LoginInput): Promise<AuthResult>;
 }
 
 interface AuthServiceDeps {
@@ -28,11 +29,20 @@ interface AuthServiceDeps {
   tokens: TokenService;
 }
 
+/** One message for unknown email and wrong password, so accounts cannot be discovered. */
+const invalidCredentials = () =>
+  new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+
 function toPublicUser({ id, name, email, role }: UserRecord): PublicUser {
   return { id, name, email, role };
 }
 
 export function createAuthService({ users, hasher, tokens }: AuthServiceDeps): AuthService {
+  async function issueToken(user: UserRecord): Promise<AuthResult> {
+    const token = await tokens.sign({ id: user.id, role: user.role });
+    return { user: toPublicUser(user), token };
+  }
+
   return {
     async register({ name, email, password }) {
       const passwordHash = await hasher.hash(password);
@@ -43,8 +53,15 @@ export function createAuthService({ users, hasher, tokens }: AuthServiceDeps): A
         }
         throw error;
       });
-      const token = await tokens.sign({ id: user.id, role: user.role });
-      return { user: toPublicUser(user), token };
+      return issueToken(user);
+    },
+
+    async login({ email, password }) {
+      const user = await users.findByEmail(email);
+      if (!user) throw invalidCredentials();
+      const matches = await hasher.compare(password, user.passwordHash);
+      if (!matches) throw invalidCredentials();
+      return issueToken(user);
     },
   };
 }

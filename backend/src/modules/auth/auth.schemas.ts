@@ -36,3 +36,20 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+/**
+ * Body of POST /api/auth/login. The 72-byte limit applies here too: bcrypt
+ * would otherwise compare only the first 72 bytes and accept a longer,
+ * different password. No minimum length, so error messages reveal nothing.
+ */
+export const loginSchema = z.object({
+  email,
+  password: z
+    .string({ error: 'Password is required.' })
+    .min(1, { error: 'Password is required.' })
+    .refine((value) => Buffer.byteLength(value, 'utf8') <= MAX_PASSWORD_BYTES, {
+      error: `Password must be at most ${MAX_PASSWORD_BYTES} bytes in UTF-8.`,
+    }),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
