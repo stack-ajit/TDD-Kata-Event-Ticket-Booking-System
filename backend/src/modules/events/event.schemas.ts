@@ -91,15 +91,59 @@ function optionalFilter<T extends z.ZodType>(schema: T) {
   );
 }
 
-/** Query of GET /api/events/search. Every filter is optional; together they AND. */
-export const searchEventsQuerySchema = z.object({
-  q: optionalFilter(z.string().trim()),
-  venue: optionalFilter(z.string().trim()),
-  category: optionalFilter(category),
-  from: optionalFilter(z.iso.datetime({ offset: true }).transform((value) => new Date(value))),
-  to: optionalFilter(z.iso.datetime({ offset: true }).transform((value) => new Date(value))),
-  minPrice: optionalFilter(z.coerce.number().int()),
-  maxPrice: optionalFilter(z.coerce.number().int()),
-});
+const isoDateTimeFilter = (label: string) =>
+  z.iso
+    .datetime({ offset: true, error: `${label} must be an ISO 8601 date-time.` })
+    .transform((value) => new Date(value));
+
+/** Whole cents as written in a URL: digits only, so "-1", "1.5" and "1e3" are refused. */
+const priceFilter = (label: string) =>
+  z
+    .string({ error: `${label} must be a whole number of cents.` })
+    .regex(/^\d+$/, { error: `${label} must be a whole number of cents, 0 or more.` })
+    .transform(Number)
+    .refine((cents) => cents <= EVENT_LIMITS.maxPriceCents, {
+      error: `${label} must be at most ${EVENT_LIMITS.maxPriceCents} cents.`,
+    });
+
+const textFilter = (label: string) =>
+  z
+    .string({ error: `${label} must be given once, as text.` })
+    .trim()
+    .max(EVENT_LIMITS.maxTextLength, {
+      error: `${label} must be at most ${EVENT_LIMITS.maxTextLength} characters.`,
+    });
+
+/**
+ * Query of GET /api/events/search. Every filter is optional and they combine
+ * with AND. Unknown parameters (such as page or sort) are rejected, and both
+ * ranges must run forwards.
+ */
+export const searchEventsQuerySchema = z
+  .strictObject({
+    q: optionalFilter(textFilter('q')),
+    venue: optionalFilter(textFilter('venue')),
+    category: optionalFilter(category),
+    from: optionalFilter(isoDateTimeFilter('from')),
+    to: optionalFilter(isoDateTimeFilter('to')),
+    minPrice: optionalFilter(priceFilter('minPrice')),
+    maxPrice: optionalFilter(priceFilter('maxPrice')),
+  })
+  .superRefine((query, ctx) => {
+    if (query.from && query.to && query.from > query.to) {
+      ctx.addIssue({ code: 'custom', path: ['to'], message: 'to must not be before from.' });
+    }
+    if (
+      query.minPrice !== undefined &&
+      query.maxPrice !== undefined &&
+      query.minPrice > query.maxPrice
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['maxPrice'],
+        message: 'maxPrice must not be below minPrice.',
+      });
+    }
+  });
 
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
