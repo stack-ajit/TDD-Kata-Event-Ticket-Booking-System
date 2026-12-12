@@ -7,6 +7,7 @@ export interface BookingRecord {
   totalPriceCents: bigint;
   status: 'confirmed' | 'cancelled';
   bookedAt: Date;
+  cancelledAt: Date | null;
   event: { id: string; code: string; name: string; startsAt: Date };
 }
 
@@ -27,6 +28,8 @@ export type BookResult =
 /** Data access for bookings. Services depend on this interface, not on Prisma. */
 export interface BookingRepository {
   book(booking: NewBooking): Promise<BookResult>;
+  /** Every booking the user made, newest first. */
+  listForUser(userId: string): Promise<BookingRecord[]>;
 }
 
 export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepository {
@@ -71,6 +74,14 @@ export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepo
         });
         return { kind: 'booked', booking };
       }),
+
+    listForUser: (userId) =>
+      prisma.booking.findMany({
+        where: { userId },
+        // id breaks ties so bookings made in the same millisecond keep a stable order.
+        orderBy: [{ bookedAt: 'desc' }, { id: 'desc' }],
+        select: bookingSelect,
+      }),
   };
 }
 
@@ -81,5 +92,6 @@ const bookingSelect = {
   totalPriceCents: true,
   status: true,
   bookedAt: true,
+  cancelledAt: true,
   event: { select: { id: true, code: true, name: true, startsAt: true } },
 } as const;

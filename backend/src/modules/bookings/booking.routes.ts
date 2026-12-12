@@ -20,5 +20,8 @@ export function createBookingsRouter(bookings: BookingService, tokens: TokenServ
     controller.book,
   );
 
+  // The user always comes from the token, never from the request.
+  router.get('/bookings/me', authenticate(tokens), controller.listMine);
+
   return router;
 }

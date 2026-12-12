@@ -8,5 +8,9 @@ export function createBookingController(bookings: BookingService) {
     res.status(201).json(booking);
   };
 
-  return { book };
+  const listMine: RequestHandler = async (req, res) => {
+    res.status(200).json({ data: await bookings.listMine(req.user!.id) });
+  };
+
+  return { book, listMine };
 }

@@ -34,8 +34,24 @@ export function toBookingResponse(booking: BookingRecord): BookingResponse {
   };
 }
 
+/** A booking in the caller's own list: adds cancellation details. */
+export interface MyBookingResponse extends BookingResponse {
+  cancelledAt: string | null;
+  /** True while the booking is confirmed and its event has not started. */
+  canCancel: boolean;
+}
+
+export function toMyBookingResponse(booking: BookingRecord, now: Date): MyBookingResponse {
+  return {
+    ...toBookingResponse(booking),
+    cancelledAt: booking.cancelledAt?.toISOString() ?? null,
+    canCancel: booking.status === 'confirmed' && booking.event.startsAt.getTime() > now.getTime(),
+  };
+}
+
 export interface BookingService {
   book(userId: string, eventId: string, tickets: number): Promise<BookingResponse>;
+  listMine(userId: string): Promise<MyBookingResponse[]>;
 }
 
 export interface BookingServiceDependencies {
@@ -48,6 +64,11 @@ export function createBookingService({
   clock = () => new Date(),
 }: BookingServiceDependencies): BookingService {
   return {
+    async listMine(userId) {
+      const now = clock();
+      return (await bookings.listForUser(userId)).map((b) => toMyBookingResponse(b, now));
+    },
+
     async book(userId, eventId, tickets) {
       const result = await bookings.book({ userId, eventId, tickets, now: clock() });
       switch (result.kind) {
