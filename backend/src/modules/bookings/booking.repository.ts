@@ -1,3 +1,4 @@
+import { isForeignKeyViolation } from '../../db/errors.js';
 import type { PrismaClient } from '../../db/prisma.js';
 
 export interface BookingRecord {
@@ -23,7 +24,8 @@ export type BookResult =
   | { kind: 'booked'; booking: BookingRecord }
   | { kind: 'not_found' }
   | { kind: 'started' }
-  | { kind: 'insufficient_seats'; seatsAvailable: number };
+  | { kind: 'insufficient_seats'; seatsAvailable: number }
+  | { kind: 'unknown_user' };
 
 export interface CancelRequest {
   bookingId: string;
@@ -50,45 +52,47 @@ export interface BookingRepository {
 export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepository {
   return {
     book: ({ userId, eventId, tickets, now }) =>
-      prisma.$transaction(async (tx): Promise<BookResult> => {
-        // One conditional UPDATE takes the seats. Postgres locks the row, so a
-        // concurrent booking waits, then re-checks the WHERE against the
-        // committed seat count: two requests can never take the same seat.
-        const { count } = await tx.event.updateMany({
-          where: { id: eventId, startsAt: { gt: now }, seatsAvailable: { gte: tickets } },
-          data: { seatsAvailable: { decrement: tickets } },
-        });
-
-        // No row changed: work out why. Nothing was written, so nothing to undo.
-        if (count === 0) {
-          const event = await tx.event.findUnique({
-            where: { id: eventId },
-            select: { startsAt: true, seatsAvailable: true },
+      bookOrUnknownUser(() =>
+        prisma.$transaction(async (tx): Promise<BookResult> => {
+          // One conditional UPDATE takes the seats. Postgres locks the row, so a
+          // concurrent booking waits, then re-checks the WHERE against the
+          // committed seat count: two requests can never take the same seat.
+          const { count } = await tx.event.updateMany({
+            where: { id: eventId, startsAt: { gt: now }, seatsAvailable: { gte: tickets } },
+            data: { seatsAvailable: { decrement: tickets } },
           });
-          if (!event) return { kind: 'not_found' };
-          if (event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
-          return { kind: 'insufficient_seats', seatsAvailable: event.seatsAvailable };
-        }
 
-        // This transaction now holds the row lock, so the price cannot change
-        // before the booking commits with it.
-        const { priceCents } = await tx.event.findUniqueOrThrow({
-          where: { id: eventId },
-          select: { priceCents: true },
-        });
-        const booking = await tx.booking.create({
-          data: {
-            userId,
-            eventId,
-            tickets,
-            unitPriceCents: priceCents,
-            totalPriceCents: BigInt(priceCents) * BigInt(tickets),
-            bookedAt: now,
-          },
-          select: bookingSelect,
-        });
-        return { kind: 'booked', booking };
-      }),
+          // No row changed: work out why. Nothing was written, so nothing to undo.
+          if (count === 0) {
+            const event = await tx.event.findUnique({
+              where: { id: eventId },
+              select: { startsAt: true, seatsAvailable: true },
+            });
+            if (!event) return { kind: 'not_found' };
+            if (event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
+            return { kind: 'insufficient_seats', seatsAvailable: event.seatsAvailable };
+          }
+
+          // This transaction now holds the row lock, so the price cannot change
+          // before the booking commits with it.
+          const { priceCents } = await tx.event.findUniqueOrThrow({
+            where: { id: eventId },
+            select: { priceCents: true },
+          });
+          const booking = await tx.booking.create({
+            data: {
+              userId,
+              eventId,
+              tickets,
+              unitPriceCents: priceCents,
+              totalPriceCents: BigInt(priceCents) * BigInt(tickets),
+              bookedAt: now,
+            },
+            select: bookingSelect,
+          });
+          return { kind: 'booked', booking };
+        }),
+      ),
 
     cancel: ({ bookingId, userId, now }) =>
       prisma.$transaction(async (tx): Promise<CancelResult> => {
@@ -133,6 +137,21 @@ export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepo
         select: bookingSelect,
       }),
   };
+}
+
+/**
+ * The token's user can be deleted while the token is still valid. Then the
+ * booking insert breaks the user foreign key; the throw rolls the whole
+ * transaction back (seats included), and the caller is reported as unknown.
+ * The event foreign key cannot fail here: the UPDATE already locked that row.
+ */
+async function bookOrUnknownUser(book: () => Promise<BookResult>): Promise<BookResult> {
+  try {
+    return await book();
+  } catch (error) {
+    if (isForeignKeyViolation(error)) return { kind: 'unknown_user' };
+    throw error;
+  }
 }
 
 const bookingSelect = {

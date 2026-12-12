@@ -98,6 +98,8 @@ export function createBookingService({
           throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
         case 'insufficient_seats':
           throw new AppError(409, 'INSUFFICIENT_SEATS', seatsLeftMessage(result.seatsAvailable));
+        case 'unknown_user':
+          throw new AppError(401, 'UNAUTHENTICATED', 'This account no longer exists.');
       }
     },
   };
