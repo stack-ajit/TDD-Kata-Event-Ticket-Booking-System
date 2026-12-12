@@ -1,9 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { resetDatabase, sqlErrorCode, testPool } from '../../helpers/db.js';
-
-const CHECK_VIOLATION = '23514';
-const FOREIGN_KEY_VIOLATION = '23503';
-const INVALID_ENUM_VALUE = '22P02';
+import { PG_ERROR, resetDatabase, sqlErrorCode, testPool } from '../../helpers/db.js';
 
 interface BookingRow {
   user_id: string;
@@ -77,7 +73,7 @@ describe('bookings table constraints', () => {
     ['a negative unit price', { unit_price_cents: -1, total_price_cents: -2 }],
     ['a total that is not unit price x tickets', { total_price_cents: 299999 }],
   ])('rejects %s', async (_label, overrides) => {
-    expect(await sqlErrorCode(...insertBookingSql(overrides))).toBe(CHECK_VIOLATION);
+    expect(await sqlErrorCode(...insertBookingSql(overrides))).toBe(PG_ERROR.CHECK_VIOLATION);
   });
 
   it('stores the largest possible total without integer overflow', async () => {
@@ -94,9 +90,11 @@ describe('bookings table constraints', () => {
   });
 
   it('requires cancelled_at exactly when the status is cancelled', async () => {
-    expect(await sqlErrorCode(...insertBookingSql({ status: 'cancelled' }))).toBe(CHECK_VIOLATION);
+    expect(await sqlErrorCode(...insertBookingSql({ status: 'cancelled' }))).toBe(
+      PG_ERROR.CHECK_VIOLATION,
+    );
     expect(await sqlErrorCode(...insertBookingSql({ cancelled_at: '2026-12-12T10:00:00Z' }))).toBe(
-      CHECK_VIOLATION,
+      PG_ERROR.CHECK_VIOLATION,
     );
 
     const { rows } = await testPool.query(
@@ -106,17 +104,19 @@ describe('bookings table constraints', () => {
   });
 
   it('rejects a status outside confirmed and cancelled', async () => {
-    expect(await sqlErrorCode(...insertBookingSql({ status: 'pending' }))).toBe(INVALID_ENUM_VALUE);
+    expect(await sqlErrorCode(...insertBookingSql({ status: 'pending' }))).toBe(
+      PG_ERROR.INVALID_ENUM_VALUE,
+    );
   });
 
   it('rejects a booking for a user or event that does not exist', async () => {
     const missing = '00000000-0000-0000-0000-000000000000';
 
     expect(await sqlErrorCode(...insertBookingSql({ user_id: missing }))).toBe(
-      FOREIGN_KEY_VIOLATION,
+      PG_ERROR.FOREIGN_KEY_VIOLATION,
     );
     expect(await sqlErrorCode(...insertBookingSql({ event_id: missing }))).toBe(
-      FOREIGN_KEY_VIOLATION,
+      PG_ERROR.FOREIGN_KEY_VIOLATION,
     );
   });
 
@@ -126,7 +126,7 @@ describe('bookings table constraints', () => {
     );
 
     expect(await sqlErrorCode('DELETE FROM events WHERE id = $1', [eventId])).toBe(
-      FOREIGN_KEY_VIOLATION,
+      PG_ERROR.FOREIGN_KEY_VIOLATION,
     );
   });
 
@@ -134,7 +134,7 @@ describe('bookings table constraints', () => {
     await testPool.query(...insertBookingSql());
 
     expect(await sqlErrorCode('DELETE FROM users WHERE id = $1', [userId])).toBe(
-      FOREIGN_KEY_VIOLATION,
+      PG_ERROR.FOREIGN_KEY_VIOLATION,
     );
   });
 });

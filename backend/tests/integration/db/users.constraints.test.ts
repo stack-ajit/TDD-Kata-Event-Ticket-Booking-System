@@ -1,9 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { resetDatabase, sqlErrorCode, testPool } from '../../helpers/db.js';
+import { PG_ERROR, resetDatabase, sqlErrorCode, testPool } from '../../helpers/db.js';
 
 const insertUser = `INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3)`;
-const UNIQUE_VIOLATION = '23505';
-const CHECK_VIOLATION = '23514';
 
 describe('users table constraints', () => {
   beforeEach(resetDatabase);
@@ -26,15 +24,15 @@ describe('users table constraints', () => {
 
     const code = await sqlErrorCode(insertUser, ['Another Asha', 'asha@example.com', 'hash']);
 
-    expect(code).toBe(UNIQUE_VIOLATION);
+    expect(code).toBe(PG_ERROR.UNIQUE_VIOLATION);
   });
 
   it('rejects an email that is not stored lowercased and trimmed', async () => {
     expect(await sqlErrorCode(insertUser, ['Asha Rao', 'Asha@Example.com', 'hash'])).toBe(
-      CHECK_VIOLATION,
+      PG_ERROR.CHECK_VIOLATION,
     );
     expect(await sqlErrorCode(insertUser, ['Asha Rao', ' asha@example.com', 'hash'])).toBe(
-      CHECK_VIOLATION,
+      PG_ERROR.CHECK_VIOLATION,
     );
   });
 
@@ -43,6 +41,6 @@ describe('users table constraints', () => {
       `INSERT INTO users (name, email, password_hash, role) VALUES ('X', 'x@example.com', 'h', 'owner')`,
     );
 
-    expect(code).toBe('22P02');
+    expect(code).toBe(PG_ERROR.INVALID_ENUM_VALUE);
   });
 });

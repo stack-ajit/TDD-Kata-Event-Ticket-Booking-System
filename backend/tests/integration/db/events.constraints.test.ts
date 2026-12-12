@@ -1,10 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { resetDatabase, sqlErrorCode, testPool } from '../../helpers/db.js';
-
-const UNIQUE_VIOLATION = '23505';
-const CHECK_VIOLATION = '23514';
-const INVALID_ENUM_VALUE = '22P02';
-const VALUE_TOO_LONG = '22001';
+import { PG_ERROR, resetDatabase, sqlErrorCode, testPool } from '../../helpers/db.js';
 
 interface EventRow {
   code: string;
@@ -59,7 +54,9 @@ describe('events table constraints', () => {
   it('rejects a second event with the same code (BR-01)', async () => {
     await testPool.query(...insertEventSql());
 
-    expect(await sqlErrorCode(...insertEventSql({ name: 'Another show' }))).toBe(UNIQUE_VIOLATION);
+    expect(await sqlErrorCode(...insertEventSql({ name: 'Another show' }))).toBe(
+      PG_ERROR.UNIQUE_VIOLATION,
+    );
   });
 
   it.each([
@@ -68,12 +65,14 @@ describe('events table constraints', () => {
     ['spaces', 'ROCK 01'],
     ['symbols', 'ROCK_01!'],
   ])('rejects an event code that is %s', async (_label, code) => {
-    expect(await sqlErrorCode(...insertEventSql({ code }))).toBe(CHECK_VIOLATION);
+    expect(await sqlErrorCode(...insertEventSql({ code }))).toBe(PG_ERROR.CHECK_VIOLATION);
   });
 
   it('rejects an event code longer than 32 characters', async () => {
     // VARCHAR(32) rejects it before the CHECK runs, with "value too long".
-    expect(await sqlErrorCode(...insertEventSql({ code: 'A'.repeat(33) }))).toBe(VALUE_TOO_LONG);
+    expect(await sqlErrorCode(...insertEventSql({ code: 'A'.repeat(33) }))).toBe(
+      PG_ERROR.VALUE_TOO_LONG,
+    );
   });
 
   it('accepts the boundary values for price and seats', async () => {
@@ -93,11 +92,13 @@ describe('events table constraints', () => {
     ['blank name', { name: '   ' }],
     ['blank venue', { venue: '' }],
   ])('rejects %s', async (_label, overrides) => {
-    expect(await sqlErrorCode(...insertEventSql(overrides))).toBe(CHECK_VIOLATION);
+    expect(await sqlErrorCode(...insertEventSql(overrides))).toBe(PG_ERROR.CHECK_VIOLATION);
   });
 
   it('rejects a category outside the allowed list', async () => {
-    expect(await sqlErrorCode(...insertEventSql({ category: 'circus' }))).toBe(INVALID_ENUM_VALUE);
+    expect(await sqlErrorCode(...insertEventSql({ category: 'circus' }))).toBe(
+      PG_ERROR.INVALID_ENUM_VALUE,
+    );
   });
 
   it('allows every category from the design', async () => {
