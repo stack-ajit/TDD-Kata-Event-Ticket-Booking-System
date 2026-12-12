@@ -4,10 +4,11 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 7 of 12 complete.** Users can register, log in, list and search upcoming
-> events, and book tickets; admins can create, edit and delete events. Everything sits behind
-> the security layer (token checks, admin-only checks, security headers, CORS, rate limiting).
-> Viewing and cancelling bookings and adding seats come in Phase 8. This README grows with
+> **Status: Phase 8 of 12 complete; the backend API is feature-complete.** Users can register,
+> log in, list and search upcoming events, book tickets, see their bookings and cancel them;
+> admins can also create, edit and delete events and add seats. Everything sits behind the
+> security layer (token checks, admin-only checks, security headers, CORS, rate limiting).
+> OpenAPI docs come in Phase 9 and the frontend in Phases 10 to 12. This README grows with
 > each phase, and every section below marked _pending_ will be filled with real results, not
 > placeholders.
 
@@ -82,17 +83,20 @@ _Pending (Phase 10)._
 
 Full OpenAPI docs are pending (Phase 9). Endpoints available so far:
 
-| Method | Path                   | Body                        | Success                 |
-| ------ | ---------------------- | --------------------------- | ----------------------- |
-| GET    | `/api/health`          | none                        | 200 `{ status: "ok" }`  |
-| POST   | `/api/auth/register`   | `{ name, email, password }` | 201 `{ user, token }`   |
-| POST   | `/api/auth/login`      | `{ email, password }`       | 200 `{ user, token }`   |
-| GET    | `/api/events`          | none, any logged-in user    | 200 `{ data: [event] }` |
-| GET    | `/api/events/search`   | query filters, any user     | 200 `{ data: [event] }` |
-| POST   | `/api/events`          | event (see below), admin    | 201 event               |
-| PUT    | `/api/events/:id`      | event without seats, admin  | 200 event               |
-| DELETE | `/api/events/:id`      | none, admin                 | 204                     |
-| POST   | `/api/events/:id/book` | `{ tickets }`, any user     | 201 booking             |
+| Method | Path                        | Body                        | Success                   |
+| ------ | --------------------------- | --------------------------- | ------------------------- |
+| GET    | `/api/health`               | none                        | 200 `{ status: "ok" }`    |
+| POST   | `/api/auth/register`        | `{ name, email, password }` | 201 `{ user, token }`     |
+| POST   | `/api/auth/login`           | `{ email, password }`       | 200 `{ user, token }`     |
+| GET    | `/api/events`               | none, any logged-in user    | 200 `{ data: [event] }`   |
+| GET    | `/api/events/search`        | query filters, any user     | 200 `{ data: [event] }`   |
+| POST   | `/api/events`               | event (see below), admin    | 201 event                 |
+| PUT    | `/api/events/:id`           | event without seats, admin  | 200 event                 |
+| DELETE | `/api/events/:id`           | none, admin                 | 204                       |
+| POST   | `/api/events/:id/book`      | `{ tickets }`, any user     | 201 booking               |
+| POST   | `/api/events/:id/add-seats` | `{ seats }`, admin          | 200 event                 |
+| GET    | `/api/bookings/me`          | none, any user              | 200 `{ data: [booking] }` |
+| POST   | `/api/bookings/:id/cancel`  | none, the booker only       | 200 booking               |
 
 **Event body:** `{ code, name, venue, category, startsAt, priceCents, seatsAvailable }`, all
 required. `code` is 3 to 32 letters, digits or hyphens (stored uppercase, unique); `name` and
@@ -121,10 +125,29 @@ changes nothing. The response is `{ id, event: { id, code, name, startsAt }, tic
 unitPriceCents, totalPriceCents, status, bookedAt }`; the unit price is the event price at
 booking time and never changes afterwards. Seats are taken with one conditional `UPDATE`, so
 simultaneous requests can never book the same seat; a test fires 10 requests at 3 seats and
-expects exactly 3 bookings.
+expects exactly 3 bookings. If the token's account no longer exists, booking is a
+`401 UNAUTHENTICATED`.
+
+**My bookings** (`GET /api/bookings/me`) lists the caller's bookings, newest first, confirmed
+and cancelled. The user always comes from the token. Each booking adds `cancelledAt` and
+`canCancel` (true while it is confirmed and the event has not started).
+
+**Cancel** (`POST /api/bookings/:id/cancel`) is for the person who booked, admins included only
+for their own bookings. Checks run in this order: the booking exists (404), the caller owns it
+(`403 FORBIDDEN`), it is still confirmed (`409 ALREADY_CANCELLED`), and the event has not
+started (`409 EVENT_STARTED`). On success the booking is marked cancelled and its tickets go
+back to the event in the same transaction. The transaction locks the event row and then the
+booking row (the same event-first order as booking and delete), so cancelling the same booking
+twice at once returns the seats only once.
+
+**Add seats** (`POST /api/events/:id/add-seats`, admin) takes `{ seats }`, an integer from 1 to
+100,000. An event that has started is a `409 EVENT_STARTED`. The total can't pass 100,000: a
+request that would is a `409 SEAT_LIMIT_EXCEEDED` that says how many seats can still be added.
 
 Event errors: `400 VALIDATION_ERROR` (with field details, including a malformed `:id`),
-`404 NOT_FOUND`, `409 EVENT_CODE_TAKEN`, `409 EVENT_HAS_BOOKINGS`, `409 EVENT_STARTED`, `409 INSUFFICIENT_SEATS`.
+`404 NOT_FOUND`, `409 EVENT_CODE_TAKEN`, `409 EVENT_HAS_BOOKINGS`, `409 EVENT_STARTED`, `409 INSUFFICIENT_SEATS`,
+`409 SEAT_LIMIT_EXCEEDED`. Booking errors add `409 ALREADY_CANCELLED` and `403 FORBIDDEN`
+(cancelling someone else's booking).
 
 Errors always use `{ "error": { "code", "message", "details" } }`. Swagger UI will be served at `http://localhost:4000/api/docs`.
 
