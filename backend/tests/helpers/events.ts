@@ -52,18 +52,36 @@ export async function insertEvent(overrides: Partial<Record<string, unknown>> = 
  */
 export async function insertBooking(
   eventId: string,
-  { status = 'confirmed', tickets = 2, unitPriceCents = 50_000 } = {},
+  {
+    status = 'confirmed',
+    tickets = 2,
+    unitPriceCents = 50_000,
+    userId,
+    bookedAt = new Date().toISOString(),
+  }: {
+    status?: string;
+    tickets?: number;
+    unitPriceCents?: number;
+    /** An existing user; when left out, a new user is created for the booking. */
+    userId?: string;
+    bookedAt?: string;
+  } = {},
 ): Promise<string> {
-  const user = await testPool.query<{ id: string }>(
-    `INSERT INTO users (name, email, password_hash)
-     VALUES ('Booker', 'booker-' || gen_random_uuid() || '@example.com', 'hash') RETURNING id`,
-  );
+  const ownerId =
+    userId ??
+    (
+      await testPool.query<{ id: string }>(
+        `INSERT INTO users (name, email, password_hash)
+         VALUES ('Booker', 'booker-' || gen_random_uuid() || '@example.com', 'hash') RETURNING id`,
+      )
+    ).rows[0]!.id;
   const { rows } = await testPool.query<{ id: string }>(
     `INSERT INTO bookings
-       (user_id, event_id, tickets, unit_price_cents, total_price_cents, status, cancelled_at)
-     VALUES ($1, $2, $3, $4, $5, $6::booking_status,
-             CASE WHEN $6::text = 'cancelled' THEN now() END) RETURNING id`,
-    [user.rows[0]!.id, eventId, tickets, unitPriceCents, unitPriceCents * tickets, status],
+       (user_id, event_id, tickets, unit_price_cents, total_price_cents, status, booked_at,
+        cancelled_at)
+     VALUES ($1, $2, $3, $4, $5, $6::booking_status, $7,
+             CASE WHEN $6::text = 'cancelled' THEN $7::timestamptz END) RETURNING id`,
+    [ownerId, eventId, tickets, unitPriceCents, unitPriceCents * tickets, status, bookedAt],
   );
   return rows[0]!.id;
 }

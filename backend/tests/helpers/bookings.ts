@@ -33,3 +33,10 @@ export async function bookingRows() {
   }>('SELECT * FROM bookings ORDER BY booked_at, id');
   return rows;
 }
+
+/** Sends GET /api/bookings/me with an optional token. */
+export function myBookings(app: Express, token?: string) {
+  const req = request(app).get('/api/bookings/me');
+  if (token) req.set('Authorization', `Bearer ${token}`);
+  return req;
+}
