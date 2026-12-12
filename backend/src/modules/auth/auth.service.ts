@@ -38,6 +38,14 @@ function toPublicUser({ id, name, email, role }: UserRecord): PublicUser {
 }
 
 export function createAuthService({ users, hasher, tokens }: AuthServiceDeps): AuthService {
+  /**
+   * A real bcrypt hash of a throwaway value, made once with the same cost as
+   * user hashes. Comparing against it for unknown emails makes them take as
+   * long as a wrong password, so response times do not reveal which emails exist.
+   */
+  let dummyHash: Promise<string> | undefined;
+  const getDummyHash = () => (dummyHash ??= hasher.hash('timing-safeguard-dummy-password'));
+
   async function issueToken(user: UserRecord): Promise<AuthResult> {
     const token = await tokens.sign({ id: user.id, role: user.role });
     return { user: toPublicUser(user), token };
@@ -58,7 +66,10 @@ export function createAuthService({ users, hasher, tokens }: AuthServiceDeps): A
 
     async login({ email, password }) {
       const user = await users.findByEmail(email);
-      if (!user) throw invalidCredentials();
+      if (!user) {
+        await hasher.compare(password, await getDummyHash());
+        throw invalidCredentials();
+      }
       const matches = await hasher.compare(password, user.passwordHash);
       if (!matches) throw invalidCredentials();
       return issueToken(user);
