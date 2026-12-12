@@ -3,4 +3,3 @@ dist
 coverage
 docs/test-report
 prompts
-src/generated

@@ -9,3 +9,23 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  user
+  admin
+
+  @@map("user_role")
+}
+
+/// A registered person. Admins are created by the seed script, never by registration.
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String   @db.VarChar(100)
+  /// Always stored lowercased and trimmed (enforced by a CHECK constraint).
+  email        String   @unique @db.VarChar(254)
+  passwordHash String   @map("password_hash") @db.VarChar(100)
+  role         UserRole @default(user)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("users")
+}
