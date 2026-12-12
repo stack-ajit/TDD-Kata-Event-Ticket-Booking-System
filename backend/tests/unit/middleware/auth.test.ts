@@ -1,8 +1,8 @@
 import express from 'express';
 import { SignJWT } from 'jose';
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
-import { createJwtTokenService } from '../../../src/lib/tokens.js';
+import { describe, expect, it, vi } from 'vitest';
+import { createJwtTokenService, type TokenService } from '../../../src/lib/tokens.js';
 import { authenticate, requireRole } from '../../../src/middleware/auth.js';
 import { errorHandler } from '../../../src/middleware/error-handler.js';
 
@@ -115,5 +115,25 @@ describe('requireRole("admin")', () => {
 
   it('returns 401 if it ever runs without authenticate before it', async () => {
     expectError(await request(app).get('/role-check-without-authenticate'), 401, 'UNAUTHENTICATED');
+  });
+});
+
+describe('authenticate when the token service fails unexpectedly', () => {
+  it('passes the error on as a 500 instead of calling it a bad token', async () => {
+    const broken: TokenService = {
+      sign: vi.fn(),
+      verify: vi.fn().mockRejectedValue(new Error('key store unavailable')),
+    };
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const brokenApp = express();
+    brokenApp.get('/private', authenticate(broken), (_req, res) => {
+      res.json({ ok: true });
+    });
+    brokenApp.use(errorHandler);
+
+    const response = await request(brokenApp).get('/private').set('Authorization', 'Bearer x.y.z');
+
+    expectError(response, 500, 'INTERNAL_ERROR');
+    errorSpy.mockRestore();
   });
 });
