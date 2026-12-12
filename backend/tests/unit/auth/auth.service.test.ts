@@ -18,7 +18,7 @@ function serviceWith(users: Partial<UserRepository>) {
     hash: vi.fn(async (plain: string) => `hash-of-${plain}`),
     compare: vi.fn(async () => false),
   } satisfies PasswordHasher;
-  const tokens: TokenService = { sign: vi.fn(async () => 'token') };
+  const tokens: TokenService = { sign: vi.fn(async () => 'token'), verify: vi.fn() };
   const repository: UserRepository = {
     create: vi.fn(),
     findByEmail: vi.fn(async () => null),
