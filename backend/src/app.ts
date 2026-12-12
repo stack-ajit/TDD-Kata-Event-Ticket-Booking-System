@@ -11,6 +11,9 @@ import { createRateLimiter } from './middleware/rate-limit.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createPrismaUserRepository } from './modules/auth/user.repository.js';
+import { createPrismaEventRepository } from './modules/events/event.repository.js';
+import { createEventsRouter } from './modules/events/event.routes.js';
+import { createEventService } from './modules/events/event.service.js';
 
 export interface AppDependencies {
   prisma: PrismaClient;
@@ -23,11 +26,13 @@ export interface AppDependencies {
  * server.ts passes the real ones and calls listen().
  */
 export function createApp({ prisma, config }: AppDependencies): Express {
+  const tokens = createJwtTokenService(config.jwtSecret, config.jwtExpiresInSeconds);
   const auth = createAuthService({
     users: createPrismaUserRepository(prisma),
     hasher: createBcryptHasher(config.bcryptCost),
-    tokens: createJwtTokenService(config.jwtSecret, config.jwtExpiresInSeconds),
+    tokens,
   });
+  const events = createEventService({ events: createPrismaEventRepository(prisma) });
 
   const app = express();
 
@@ -50,6 +55,8 @@ export function createApp({ prisma, config }: AppDependencies): Express {
   });
 
   app.use('/api/auth', createRateLimiter(config.authRateLimit), createAuthRouter(auth));
+
+  app.use('/api/events', createEventsRouter(events, tokens));
 
   app.use(notFound);
   app.use(errorHandler);
