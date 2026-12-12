@@ -92,23 +92,35 @@ export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepo
 
     cancel: ({ bookingId, userId, now }) =>
       prisma.$transaction(async (tx): Promise<CancelResult> => {
-        const found = await tx.booking.findUnique({
+        // A booking's event never changes, so reading it unlocked is safe.
+        const target = await tx.booking.findUnique({
           where: { id: bookingId },
-          select: { userId: true, status: true, tickets: true, event: true },
+          select: { eventId: true },
         });
-        if (!found) return { kind: 'not_found' };
-        if (found.userId !== userId) return { kind: 'not_owner' };
-        if (found.status === 'cancelled') return { kind: 'already_cancelled' };
-        if (found.event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
+        if (!target) return { kind: 'not_found' };
+
+        // Lock order matches booking and delete: the event row first, then
+        // the booking. A second cancel of the same booking waits here and,
+        // once the first commits, reads the booking as already cancelled.
+        const [event] = await tx.$queryRaw<{ starts_at: Date }[]>`
+          SELECT starts_at FROM events WHERE id = ${target.eventId}::uuid FOR UPDATE`;
+        const [locked] = await tx.$queryRaw<
+          { user_id: string; status: 'confirmed' | 'cancelled'; tickets: number }[]
+        >`SELECT user_id, status, tickets FROM bookings WHERE id = ${bookingId}::uuid FOR UPDATE`;
+
+        if (locked!.user_id !== userId) return { kind: 'not_owner' };
+        if (locked!.status === 'cancelled') return { kind: 'already_cancelled' };
+        if (event!.starts_at.getTime() <= now.getTime()) return { kind: 'started' };
 
         const booking = await tx.booking.update({
           where: { id: bookingId },
           data: { status: 'cancelled', cancelledAt: now },
           select: bookingSelect,
         });
+        // Relative to the committed value, never to a number read earlier.
         await tx.event.update({
-          where: { id: found.event.id },
-          data: { seatsAvailable: found.event.seatsAvailable + found.tickets },
+          where: { id: target.eventId },
+          data: { seatsAvailable: { increment: locked!.tickets } },
         });
         return { kind: 'cancelled', booking };
       }),
