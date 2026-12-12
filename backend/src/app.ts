@@ -1,4 +1,6 @@
+import cors from 'cors';
 import express, { type Express } from 'express';
+import helmet from 'helmet';
 import type { AppConfig } from './config/env.js';
 import type { PrismaClient } from './db/prisma.js';
 import { createBcryptHasher } from './lib/password.js';
@@ -28,6 +30,18 @@ export function createApp({ prisma, config }: AppDependencies): Express {
 
   const app = express();
 
+  // helmet also removes X-Powered-By. CORS only tells browsers which origin
+  // may read responses; it is not authentication, so routes still need tokens.
+  app.use(helmet());
+  app.use(
+    cors({
+      // An array makes cors echo the origin only when it matches; a plain
+      // string would be sent to every caller, whatever their origin.
+      origin: [config.corsOrigin],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    }),
+  );
   app.use(express.json({ limit: '10kb' }));
 
   app.get('/api/health', (_req, res) => {
