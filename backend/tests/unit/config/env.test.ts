@@ -17,7 +17,27 @@ describe('loadConfig', () => {
       jwtExpiresInSeconds: 3600,
       bcryptCost: 12,
       corsOrigin: 'http://localhost:5173',
+      authRateLimit: { windowMs: 900_000, max: 10 },
     });
+  });
+
+  it('reads the auth rate limit when it is set', () => {
+    const config = loadConfig({
+      ...validEnv,
+      AUTH_RATE_LIMIT_WINDOW_MS: '60000',
+      AUTH_RATE_LIMIT_MAX: '5',
+    });
+
+    expect(config.authRateLimit).toEqual({ windowMs: 60_000, max: 5 });
+  });
+
+  it.each([
+    ['AUTH_RATE_LIMIT_MAX', '0'],
+    ['AUTH_RATE_LIMIT_MAX', 'abc'],
+    ['AUTH_RATE_LIMIT_WINDOW_MS', '0'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(() => loadConfig({ ...validEnv, [name]: value })).toThrow(ConfigError);
+    expect(() => loadConfig({ ...validEnv, [name]: value })).toThrow(name);
   });
 
   it('reads optional values when they are set', () => {
