@@ -60,7 +60,8 @@ export async function insertBooking(
   const { rows } = await testPool.query<{ id: string }>(
     `INSERT INTO bookings
        (user_id, event_id, tickets, unit_price_cents, total_price_cents, status, cancelled_at)
-     VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $6 = 'cancelled' THEN now() END) RETURNING id`,
+     VALUES ($1, $2, $3, $4, $5, $6::booking_status,
+             CASE WHEN $6::text = 'cancelled' THEN now() END) RETURNING id`,
     [user.rows[0]!.id, eventId, tickets, unitPriceCents, unitPriceCents * tickets, status],
   );
   return rows[0]!.id;
