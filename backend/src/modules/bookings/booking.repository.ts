@@ -17,23 +17,33 @@ export interface NewBooking {
   now: Date;
 }
 
+/** What happened to a booking attempt. Anything but 'booked' changed nothing. */
+export type BookResult =
+  | { kind: 'booked'; booking: BookingRecord }
+  | { kind: 'not_found' }
+  | { kind: 'started' }
+  | { kind: 'insufficient_seats'; seatsAvailable: number };
+
 /** Data access for bookings. Services depend on this interface, not on Prisma. */
 export interface BookingRepository {
-  /** Returns null when no event has this id. */
-  book(booking: NewBooking): Promise<BookingRecord | null>;
+  book(booking: NewBooking): Promise<BookResult>;
 }
 
 export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepository {
   return {
     book: ({ userId, eventId, tickets, now }) =>
-      prisma.$transaction(async (tx) => {
+      prisma.$transaction(async (tx): Promise<BookResult> => {
         const event = await tx.event.findUnique({ where: { id: eventId } });
-        if (!event) return null;
+        if (!event) return { kind: 'not_found' };
+        if (event.startsAt.getTime() <= now.getTime()) return { kind: 'started' };
+        if (event.seatsAvailable < tickets) {
+          return { kind: 'insufficient_seats', seatsAvailable: event.seatsAvailable };
+        }
         await tx.event.update({
           where: { id: eventId },
           data: { seatsAvailable: event.seatsAvailable - tickets },
         });
-        return tx.booking.create({
+        const booking = await tx.booking.create({
           data: {
             userId,
             eventId,
@@ -44,6 +54,7 @@ export function createPrismaBookingRepository(prisma: PrismaClient): BookingRepo
           },
           select: bookingSelect,
         });
+        return { kind: 'booked', booking };
       }),
   };
 }

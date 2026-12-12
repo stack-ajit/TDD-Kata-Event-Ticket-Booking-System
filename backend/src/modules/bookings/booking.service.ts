@@ -48,9 +48,22 @@ export function createBookingService({
 }: BookingServiceDependencies): BookingService {
   return {
     async book(userId, eventId, tickets) {
-      const booking = await bookings.book({ userId, eventId, tickets, now: clock() });
-      if (!booking) throw new AppError(404, 'NOT_FOUND', 'Event not found.');
-      return toBookingResponse(booking);
+      const result = await bookings.book({ userId, eventId, tickets, now: clock() });
+      switch (result.kind) {
+        case 'booked':
+          return toBookingResponse(result.booking);
+        case 'not_found':
+          throw new AppError(404, 'NOT_FOUND', 'Event not found.');
+        case 'started':
+          throw new AppError(409, 'EVENT_STARTED', 'This event has already started.');
+        case 'insufficient_seats':
+          throw new AppError(409, 'INSUFFICIENT_SEATS', seatsLeftMessage(result.seatsAvailable));
+      }
     },
   };
+}
+
+function seatsLeftMessage(seats: number): string {
+  if (seats === 0) return 'This event is sold out.';
+  return seats === 1 ? 'Only 1 seat is available.' : `Only ${seats} seats are available.`;
 }
