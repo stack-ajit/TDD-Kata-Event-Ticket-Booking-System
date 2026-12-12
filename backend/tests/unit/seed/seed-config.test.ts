@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ConfigError } from '../../../src/config/env.js';
 import { loadSeedConfig } from '../../../src/seed/admin-seed.js';
 
-const STRONG_PASSWORD = 'Str0ng-Admin-Passw0rd';
+const STRONG_PASSWORD = 'Str0ng-Seed-Passw0rd';
 
 const validEnv = {
   DATABASE_URL: 'postgresql://ticketing:ticketing@localhost:5432/ticketing',

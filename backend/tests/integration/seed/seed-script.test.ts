@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDatabaseUrl } from '../../helpers/database-urls.js';
 import { resetDatabase, testPool } from '../../helpers/db.js';
 
-const PASSWORD = 'Str0ng-Admin-Passw0rd';
+const PASSWORD = 'Str0ng-Seed-Passw0rd';
 
 /** Runs the real `npm run db:seed` entry point against the test database. */
 function runSeed(overrides: Record<string, string> = {}) {

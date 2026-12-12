@@ -8,7 +8,7 @@ import { createTestApp, TEST_CONFIG } from '../../helpers/app.js';
 import { resetDatabase, testPool } from '../../helpers/db.js';
 import { testPrisma } from '../../helpers/prisma.js';
 
-const admin = { name: 'Site Admin', email: 'admin@example.com', password: 'Str0ng-Admin-Passw0rd' };
+const admin = { name: 'Site Admin', email: 'admin@example.com', password: 'Str0ng-Seed-Passw0rd' };
 const hasher = createBcryptHasher(4);
 
 function seed() {

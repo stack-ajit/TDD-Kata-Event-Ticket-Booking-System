@@ -5,7 +5,7 @@ export const MAX_PASSWORD_BYTES = 72;
 export const MIN_PASSWORD_CHARACTERS = 8;
 
 /** Emails are stored lowercased and trimmed (matches the users table CHECK). */
-const email = z
+export const emailSchema = z
   .string({ error: 'Email is required.' })
   .trim()
   .toLowerCase()
@@ -24,14 +24,16 @@ const password = z
     error: `Password must be at most ${MAX_PASSWORD_BYTES} bytes in UTF-8.`,
   });
 
+export const nameSchema = z
+  .string({ error: 'Name is required.' })
+  .trim()
+  .min(1, { error: 'Name is required.' })
+  .max(100, { error: 'Name must be at most 100 characters.' });
+
 /** Body of POST /api/auth/register. Unknown fields, such as role, are stripped. */
 export const registerSchema = z.object({
-  name: z
-    .string({ error: 'Name is required.' })
-    .trim()
-    .min(1, { error: 'Name is required.' })
-    .max(100, { error: 'Name must be at most 100 characters.' }),
-  email,
+  name: nameSchema,
+  email: emailSchema,
   password,
 });
 
@@ -43,7 +45,7 @@ export type RegisterInput = z.infer<typeof registerSchema>;
  * different password. No minimum length, so error messages reveal nothing.
  */
 export const loginSchema = z.object({
-  email,
+  email: emailSchema,
   password: z
     .string({ error: 'Password is required.' })
     .min(1, { error: 'Password is required.' })

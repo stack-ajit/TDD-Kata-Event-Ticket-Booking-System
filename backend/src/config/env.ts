@@ -8,6 +8,18 @@ export class ConfigError extends Error {
   }
 }
 
+/** bcrypt cost factor shared by the API and the admin seed script. */
+export const bcryptCostSchema = z.coerce.number().int().min(4).max(15).default(12);
+
+/**
+ * Lists every problem as "- NAME: message". Messages come from our schemas,
+ * never from the values themselves, so secrets are not echoed.
+ */
+export function configErrorFrom(error: z.ZodError): ConfigError {
+  const problems = error.issues.map((issue) => `- ${issue.path.join('.')}: ${issue.message}`);
+  return new ConfigError(`Invalid configuration:\n${problems.join('\n')}`);
+}
+
 const PLACEHOLDER_SECRET = 'replace-me-with-a-long-random-secret';
 
 const envSchema = z.object({
@@ -19,7 +31,7 @@ const envSchema = z.object({
     .refine((secret) => secret !== PLACEHOLDER_SECRET, {
       message: 'JWT_SECRET must be changed from the .env.example placeholder',
     }),
-  BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
+  BCRYPT_COST: bcryptCostSchema,
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   AUTH_RATE_LIMIT_WINDOW_MS: z.coerce
     .number()
@@ -48,12 +60,7 @@ export interface AppConfig {
  */
 export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   const result = envSchema.safeParse(env);
-  if (!result.success) {
-    const problems = result.error.issues.map(
-      (issue) => `- ${issue.path.join('.')}: ${issue.message}`,
-    );
-    throw new ConfigError(`Invalid configuration:\n${problems.join('\n')}`);
-  }
+  if (!result.success) throw configErrorFrom(result.error);
   const values = result.data;
   return {
     port: values.PORT,
