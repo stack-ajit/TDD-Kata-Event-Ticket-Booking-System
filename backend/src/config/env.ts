@@ -39,6 +39,10 @@ const envSchema = z.object({
     .min(1)
     .default(15 * 60 * 1000),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
+  // Exactly "true" or "false": a typo fails at startup instead of guessing.
+  DOCS_ENABLED: z
+    .enum(['true', 'false'], { error: 'DOCS_ENABLED must be true or false' })
+    .default('true'),
 });
 
 export interface AppConfig {
@@ -51,6 +55,8 @@ export interface AppConfig {
   corsOrigin: string;
   /** Per-IP limit shared by every /api/auth route (login and register). */
   authRateLimit: { windowMs: number; max: number };
+  /** Serve Swagger UI and the OpenAPI file at /api/docs (public; on by default). */
+  docsEnabled: boolean;
 }
 
 /**
@@ -70,5 +76,6 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     bcryptCost: values.BCRYPT_COST,
     corsOrigin: values.CORS_ORIGIN,
     authRateLimit: { windowMs: values.AUTH_RATE_LIMIT_WINDOW_MS, max: values.AUTH_RATE_LIMIT_MAX },
+    docsEnabled: values.DOCS_ENABLED === 'true',
   };
 }

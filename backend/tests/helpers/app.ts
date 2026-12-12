@@ -14,6 +14,7 @@ export const TEST_CONFIG: AppConfig = {
   corsOrigin: 'http://localhost:5173',
   // High enough that ordinary HTTP tests never hit it; rate-limit.test.ts sets its own.
   authRateLimit: { windowMs: 60_000, max: 10_000 },
+  docsEnabled: true,
 };
 
 /**
