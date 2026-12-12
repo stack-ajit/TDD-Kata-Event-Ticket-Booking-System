@@ -35,6 +35,7 @@ export function toEventResponse(event: EventRecord, now: Date = new Date()): Eve
 export interface EventService {
   create(input: CreateEventInput): Promise<EventResponse>;
   update(id: string, input: UpdateEventInput): Promise<EventResponse>;
+  delete(id: string): Promise<void>;
 }
 
 export function createEventService({ events }: { events: EventRepository }): EventService {
@@ -59,6 +60,18 @@ export function createEventService({ events }: { events: EventRepository }): Eve
       }
       if (!updated) throw eventNotFound();
       return toEventResponse(updated);
+    },
+
+    async delete(id) {
+      const result = await events.delete(id);
+      if (result === 'not_found') throw eventNotFound();
+      if (result === 'has_bookings') {
+        throw new AppError(
+          409,
+          'EVENT_HAS_BOOKINGS',
+          'This event has bookings and cannot be deleted.',
+        );
+      }
     },
   };
 }

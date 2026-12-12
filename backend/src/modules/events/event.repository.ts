@@ -1,4 +1,4 @@
-import { isNotFound } from '../../db/errors.js';
+import { isForeignKeyViolation, isNotFound } from '../../db/errors.js';
 import type { PrismaClient } from '../../db/prisma.js';
 import type { EventCategory } from '../../generated/prisma/client.js';
 
@@ -23,7 +23,11 @@ export interface EventRepository {
   create(event: NewEvent): Promise<EventRecord>;
   /** Returns null when no event has this id. */
   update(id: string, changes: EventChanges): Promise<EventRecord | null>;
+  /** Deletes the event unless it is missing or any booking references it. */
+  delete(id: string): Promise<DeleteResult>;
 }
+
+export type DeleteResult = 'deleted' | 'not_found' | 'has_bookings';
 
 export function createPrismaEventRepository(prisma: PrismaClient): EventRepository {
   return {
@@ -33,6 +37,27 @@ export function createPrismaEventRepository(prisma: PrismaClient): EventReposito
         return await prisma.event.update({ where: { id }, data: changes });
       } catch (error) {
         if (isNotFound(error)) return null;
+        throw error;
+      }
+    },
+
+    async delete(id) {
+      try {
+        return await prisma.$transaction(async (tx) => {
+          // Lock the event row first (design section 5). A booking that is
+          // being inserted holds a key-share lock on this row, so we wait for
+          // it to commit or roll back, then count bookings it may have added.
+          const locked = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id FROM events WHERE id = ${id}::uuid FOR UPDATE`;
+          if (locked.length === 0) return 'not_found';
+          if ((await tx.booking.count({ where: { eventId: id } })) > 0) return 'has_bookings';
+          await tx.event.delete({ where: { id } });
+          return 'deleted';
+        });
+      } catch (error) {
+        // Backstop: the RESTRICT foreign key still refuses the delete if a
+        // booking slips in some other way. Report it as a conflict, not a 500.
+        if (isForeignKeyViolation(error)) return 'has_bookings';
         throw error;
       }
     },

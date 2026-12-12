@@ -11,5 +11,10 @@ export function createEventController(events: EventService) {
     res.status(200).json(await events.update(req.params.id as string, req.body));
   };
 
-  return { create, update };
+  const remove: RequestHandler = async (req, res) => {
+    await events.delete(req.params.id as string);
+    res.status(204).end();
+  };
+
+  return { create, update, remove };
 }

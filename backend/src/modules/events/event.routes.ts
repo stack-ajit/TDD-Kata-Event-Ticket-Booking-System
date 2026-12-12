@@ -19,6 +19,7 @@ export function createEventsRouter(events: EventService, tokens: TokenService): 
 
   router.post('/', ...adminOnly, validateBody(createEventSchema), controller.create);
   router.put('/:id', ...adminOnly, validId, validateBody(updateEventSchema), controller.update);
+  router.delete('/:id', ...adminOnly, validId, controller.remove);
 
   return router;
 }
