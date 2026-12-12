@@ -7,6 +7,7 @@ import { createBcryptHasher } from './lib/password.js';
 import { createJwtTokenService } from './lib/tokens.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFound } from './middleware/not-found.js';
+import { createRateLimiter } from './middleware/rate-limit.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createAuthService } from './modules/auth/auth.service.js';
 import { createPrismaUserRepository } from './modules/auth/user.repository.js';
@@ -48,7 +49,7 @@ export function createApp({ prisma, config }: AppDependencies): Express {
     res.status(200).json({ status: 'ok' });
   });
 
-  app.use('/api/auth', createAuthRouter(auth));
+  app.use('/api/auth', createRateLimiter(config.authRateLimit), createAuthRouter(auth));
 
   app.use(notFound);
   app.use(errorHandler);

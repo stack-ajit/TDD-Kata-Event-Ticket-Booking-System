@@ -21,6 +21,12 @@ const envSchema = z.object({
     }),
   BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  AUTH_RATE_LIMIT_WINDOW_MS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(15 * 60 * 1000),
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
 });
 
 export interface AppConfig {
@@ -31,6 +37,8 @@ export interface AppConfig {
   jwtExpiresInSeconds: number;
   bcryptCost: number;
   corsOrigin: string;
+  /** Per-IP limit shared by every /api/auth route (login and register). */
+  authRateLimit: { windowMs: number; max: number };
 }
 
 /**
@@ -54,5 +62,6 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     jwtExpiresInSeconds: 3600,
     bcryptCost: values.BCRYPT_COST,
     corsOrigin: values.CORS_ORIGIN,
+    authRateLimit: { windowMs: values.AUTH_RATE_LIMIT_WINDOW_MS, max: values.AUTH_RATE_LIMIT_MAX },
   };
 }
