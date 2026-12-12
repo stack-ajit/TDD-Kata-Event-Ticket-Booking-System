@@ -1,6 +1,6 @@
 import { isUniqueViolation } from '../../db/errors.js';
 import { AppError } from '../../errors/app-error.js';
-import type { CreateEventInput } from './event.schemas.js';
+import type { CreateEventInput, UpdateEventInput } from './event.schemas.js';
 import type { EventRecord, EventRepository } from './event.repository.js';
 
 /** The event as the API returns it. */
@@ -34,6 +34,7 @@ export function toEventResponse(event: EventRecord, now: Date = new Date()): Eve
 
 export interface EventService {
   create(input: CreateEventInput): Promise<EventResponse>;
+  update(id: string, input: UpdateEventInput): Promise<EventResponse>;
 }
 
 export function createEventService({ events }: { events: EventRepository }): EventService {
@@ -47,9 +48,19 @@ export function createEventService({ events }: { events: EventRepository }): Eve
         throw error;
       }
     },
+
+    async update(id, input) {
+      const updated = await events.update(id, input);
+      if (!updated) throw eventNotFound();
+      return toEventResponse(updated);
+    },
   };
 }
 
 function eventCodeTaken(): AppError {
   return new AppError(409, 'EVENT_CODE_TAKEN', 'Another event already uses this code.');
+}
+
+function eventNotFound(): AppError {
+  return new AppError(404, 'NOT_FOUND', 'Event not found.');
 }

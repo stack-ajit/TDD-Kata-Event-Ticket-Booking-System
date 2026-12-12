@@ -64,3 +64,13 @@ export const createEventSchema = z.strictObject({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+/** Fields an admin may change with PUT: everything except seats (Q4). */
+export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+/** Route parameter :id must be a UUID; anything else is a 400, not a 404. */
+export const eventIdParamsSchema = z.object({
+  id: z.uuid({ error: 'Event id must be a UUID.' }),
+});

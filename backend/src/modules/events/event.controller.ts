@@ -7,5 +7,9 @@ export function createEventController(events: EventService) {
     res.status(201).json(await events.create(req.body));
   };
 
-  return { create };
+  const update: RequestHandler = async (req, res) => {
+    res.status(200).json(await events.update(req.params.id as string, req.body));
+  };
+
+  return { create, update };
 }
