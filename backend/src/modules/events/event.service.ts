@@ -49,8 +49,14 @@ export function createEventService({ events }: { events: EventRepository }): Eve
       }
     },
 
-    async update(id, input) {
-      const updated = await events.update(id, input);
+    async update(id, { seatsAvailable: _never, ...changes }) {
+      let updated;
+      try {
+        updated = await events.update(id, changes);
+      } catch (error) {
+        if (isUniqueViolation(error)) throw eventCodeTaken();
+        throw error;
+      }
       if (!updated) throw eventNotFound();
       return toEventResponse(updated);
     },

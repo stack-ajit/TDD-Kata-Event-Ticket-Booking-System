@@ -65,8 +65,16 @@ export const createEventSchema = z.strictObject({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
-/** Fields an admin may change with PUT: everything except seats (Q4). */
-export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true });
+/**
+ * Fields an admin may change with PUT: everything except seats (Q4). Seats
+ * change only through bookings, cancellations and add-seats, so a seats
+ * field here is refused with a message that says where to go instead.
+ */
+export const updateEventSchema = createEventSchema.omit({ seatsAvailable: true }).extend({
+  seatsAvailable: z
+    .never({ error: 'Seats cannot be changed here. Use POST /api/events/:id/add-seats.' })
+    .optional(),
+});
 
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
