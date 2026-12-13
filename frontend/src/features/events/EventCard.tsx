@@ -48,7 +48,7 @@ export function EventCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md"
+      className="flex w-full flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md"
     >
       <div className="flex flex-wrap items-center gap-2">
         <span
