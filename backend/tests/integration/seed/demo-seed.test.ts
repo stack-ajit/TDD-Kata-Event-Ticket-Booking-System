@@ -14,13 +14,15 @@ function seed() {
   return { result, logs };
 }
 
+// One clean-up for the whole file: both groups below share the pool.
+afterAll(async () => {
+  await resetDatabase();
+  await testPrisma.$disconnect();
+  await testPool.end();
+});
+
 describe('seedDemoEvents', () => {
   beforeEach(resetDatabase);
-  afterAll(async () => {
-    await resetDatabase();
-    await testPrisma.$disconnect();
-    await testPool.end();
-  });
 
   it('creates the six demo events in the future', async () => {
     const { result, logs } = seed();
