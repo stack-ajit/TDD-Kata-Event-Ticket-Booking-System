@@ -1,13 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import type { Booking } from '../api/bookings';
 import { ApiError } from '../api/client';
 import { eventKeys, type EventItem } from '../api/events';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
+import { BookingDialog } from '../features/events/BookingDialog';
 import { EventCard } from '../features/events/EventCard';
 import { SearchFilters } from '../features/events/SearchFilters';
 import { API_FIELD_LABELS, checkFilters, hasErrors, readFilters } from '../features/events/filters';
+import { formatRupees } from '../lib/format';
 
 function countText(count: number, filtered: boolean): string {
   if (filtered) return count === 1 ? '1 event matches' : `${count} events match`;
@@ -33,6 +37,18 @@ function ErrorDetails({ error }: { error: Error }) {
   );
 }
 
+function BookedNotice({ booking }: { booking: Booking }) {
+  const tickets = booking.tickets === 1 ? '1 ticket' : `${booking.tickets} tickets`;
+  return (
+    <Alert tone="success">
+      Booked {tickets} for {booking.event.name}. Total {formatRupees(booking.totalPriceCents)}.{' '}
+      <Link to="/bookings" className="font-semibold underline">
+        View my bookings
+      </Link>
+    </Alert>
+  );
+}
+
 export function EventsPage() {
   const { api } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -54,11 +70,25 @@ export function EventsPage() {
 
   const clear = () => setParams({});
 
+  // The event being booked. Its seat count is read from the latest list, so a
+  // refresh after a conflict shows the new number inside the open dialog.
+  const [booking, setBooking] = useState<EventItem | null>(null);
+  const [booked, setBooked] = useState<Booking | null>(null);
+  const bookingEvent = booking
+    ? (events.data?.find((event) => event.id === booking.id) ?? booking)
+    : null;
+
   return (
     <section aria-labelledby="events-title">
       <h1 id="events-title" className="text-2xl font-bold text-slate-900">
         Upcoming events
       </h1>
+
+      {booked && (
+        <div className="mt-4">
+          <BookedNotice booking={booked} />
+        </div>
+      )}
 
       <div className="mt-6">
         <SearchFilters
@@ -111,13 +141,30 @@ export function EventsPage() {
             <ul aria-label="Events" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {events.data.map((event) => (
                 <li key={event.id} className="flex">
-                  <EventCard event={event} onBook={() => undefined} />
+                  <EventCard
+                    event={event}
+                    onBook={(chosen) => {
+                      setBooked(null);
+                      setBooking(chosen);
+                    }}
+                  />
                 </li>
               ))}
             </ul>
           </>
         )}
       </div>
+
+      {bookingEvent && (
+        <BookingDialog
+          event={bookingEvent}
+          onClose={() => setBooking(null)}
+          onBooked={(done) => {
+            setBooking(null);
+            setBooked(done);
+          }}
+        />
+      )}
     </section>
   );
 }
