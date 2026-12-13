@@ -1,19 +1,30 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { eventKeys, type EventItem } from '../api/events';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
+import { AddSeatsDialog } from '../features/admin/AddSeatsDialog';
 import { AdminEventList } from '../features/admin/AdminEventList';
 import type { AdminNotice } from './AdminEventFormPage';
 
 export function AdminEventsPage() {
   const { api } = useAuth();
-  const notice = (useLocation().state as AdminNotice | null)?.notice;
+  const routeNotice = (useLocation().state as AdminNotice | null)?.notice;
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const notice = actionNotice ?? routeNotice;
   const events = useQuery({
     queryKey: eventKeys.list(''),
     queryFn: () => api.get<{ data: EventItem[] }>('/api/events').then((body) => body.data),
   });
+
+  // The event whose seats are being added; read from the latest list so the
+  // room left is current after a reload.
+  const [addingTo, setAddingTo] = useState<EventItem | null>(null);
+  const addingEvent = addingTo
+    ? (events.data?.find((event) => event.id === addingTo.id) ?? addingTo)
+    : null;
 
   return (
     <section aria-labelledby="admin-title">
@@ -60,11 +71,28 @@ export function AdminEventsPage() {
         {events.isSuccess && events.data.length > 0 && (
           <AdminEventList
             events={events.data}
-            onAddSeats={() => undefined}
+            onAddSeats={(event) => {
+              setActionNotice(null);
+              setAddingTo(event);
+            }}
             onDelete={() => undefined}
           />
         )}
       </div>
+
+      {addingEvent && (
+        <AddSeatsDialog
+          event={addingEvent}
+          onClose={() => setAddingTo(null)}
+          onAdded={(updated, added) => {
+            setAddingTo(null);
+            const left = updated.seatsAvailable.toLocaleString('en-IN');
+            setActionNotice(
+              `Added ${added.toLocaleString('en-IN')} ${added === 1 ? 'seat' : 'seats'} to ${updated.name}. ${left} ${updated.seatsAvailable === 1 ? 'seat' : 'seats'} left now.`,
+            );
+          }}
+        />
+      )}
     </section>
   );
 }
