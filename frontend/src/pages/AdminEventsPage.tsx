@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { eventKeys, type EventItem } from '../api/events';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { AdminEventList } from '../features/admin/AdminEventList';
+import type { AdminNotice } from './AdminEventFormPage';
 
 export function AdminEventsPage() {
   const { api } = useAuth();
+  const notice = (useLocation().state as AdminNotice | null)?.notice;
   const events = useQuery({
     queryKey: eventKeys.list(''),
     queryFn: () => api.get<{ data: EventItem[] }>('/api/events').then((body) => body.data),
@@ -26,6 +28,12 @@ export function AdminEventsPage() {
           New event
         </Link>
       </div>
+
+      {notice && (
+        <div className="mt-4">
+          <Alert tone="success">{notice}</Alert>
+        </div>
+      )}
 
       <div className="mt-6">
         {events.isPending && (
