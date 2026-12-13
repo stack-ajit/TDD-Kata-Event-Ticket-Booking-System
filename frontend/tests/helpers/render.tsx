@@ -12,9 +12,9 @@ function AuthSpy({ onAuth }: { onAuth: (auth: AuthContextValue) => void }) {
 }
 
 /** Reports the router's current path and query string, e.g. "/events?q=rock". */
-function LocationSpy({ onLocation }: { onLocation: (url: string) => void }) {
-  const { pathname, search } = useLocation();
-  onLocation(pathname + search);
+function LocationSpy({ onLocation }: { onLocation: (url: string, state: unknown) => void }) {
+  const { pathname, search, state } = useLocation();
+  onLocation(pathname + search, state);
   return null;
 }
 
@@ -25,7 +25,7 @@ function LocationSpy({ onLocation }: { onLocation: (url: string) => void }) {
 export function renderApp(path = '/') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const auth: { current: AuthContextValue | null } = { current: null };
-  const location = { current: path };
+  const location: { current: string; state: unknown } = { current: path, state: null };
   // No pause between keystrokes: long typing stays fast on slower PCs.
   const user = userEvent.setup({ delay: null });
   const view = render(
@@ -33,7 +33,12 @@ export function renderApp(path = '/') {
       <AuthProvider>
         <AuthSpy onAuth={(value) => (auth.current = value)} />
         <MemoryRouter initialEntries={[path]}>
-          <LocationSpy onLocation={(url) => (location.current = url)} />
+          <LocationSpy
+            onLocation={(url, state) => {
+              location.current = url;
+              location.state = state;
+            }}
+          />
           <AppRoutes />
         </MemoryRouter>
       </AuthProvider>

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse, delay } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { EventItem } from '../../src/api/events';
@@ -109,6 +109,20 @@ describe('Creating an event', () => {
     ]);
     const table = await screen.findByRole('table', { name: 'Upcoming events' });
     expect(within(table).getByText('Rock Night')).toBeInTheDocument();
+  });
+
+  it('shows the confirmation once: it is not kept in history to reappear on reload', async () => {
+    const created = makeEvent({ code: 'ROCK-2099', name: 'Rock Night' });
+    acceptCreate(created);
+    const { user, location } = renderApp('/admin/events/new');
+    await screen.findByRole('heading', { name: 'New event' });
+
+    await fillCreateForm(user);
+    await user.click(screen.getByRole('button', { name: 'Create event' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Created Rock Night (ROCK-2099).');
+    await waitFor(() => expect(location.state).toBeNull());
+    expect(screen.getByRole('status')).toHaveTextContent('Created Rock Night (ROCK-2099).');
   });
 
   it('puts a taken code under Code and stays on the form', async () => {
