@@ -16,7 +16,7 @@ export function makeBooking(overrides: Partial<MyBooking> = {}): MyBooking {
     tickets: 2,
     unitPriceCents: 150_000,
     totalPriceCents: 300_000,
-    status: 'CONFIRMED',
+    status: 'confirmed',
     bookedAt: '2099-01-01T12:00:00.000Z',
     cancelledAt: null,
     canCancel: true,

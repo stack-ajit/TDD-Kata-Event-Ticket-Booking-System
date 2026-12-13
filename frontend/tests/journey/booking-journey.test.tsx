@@ -39,7 +39,7 @@ function fakeApi(events: EventItem[]) {
         tickets,
         unitPriceCents: event.priceCents,
         totalPriceCents: event.priceCents * tickets,
-        status: 'CONFIRMED',
+        status: 'confirmed',
         bookedAt: '2099-01-01T12:00:00.000Z',
         cancelledAt: null,
         canCancel: true,
@@ -55,7 +55,7 @@ function fakeApi(events: EventItem[]) {
     http.post(`${API}/api/bookings/:id/cancel`, ({ params }) => {
       const booking = bookings.find((b) => b.id === params.id)!;
       Object.assign(booking, {
-        status: 'CANCELLED',
+        status: 'cancelled',
         cancelledAt: '2099-01-02T04:30:00.000Z',
         canCancel: false,
       });

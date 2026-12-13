@@ -38,7 +38,7 @@ describe('My bookings page', () => {
               tickets: 1,
               unitPriceCents: 99_950,
               totalPriceCents: 99_950,
-              status: 'CANCELLED',
+              status: 'cancelled',
               cancelledAt: '2099-01-02T04:30:00.000Z',
               canCancel: false,
             }),
@@ -156,7 +156,7 @@ describe('Cancelling a booking', () => {
     const state = serveBookings([booking]);
     const cancelled = {
       ...booking,
-      status: 'CANCELLED' as const,
+      status: 'cancelled' as const,
       cancelledAt: '2099-01-02T04:30:00.000Z',
       canCancel: false,
     };

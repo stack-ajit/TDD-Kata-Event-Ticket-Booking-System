@@ -25,7 +25,7 @@ const booking = (event: EventItem, tickets: number) => ({
   tickets,
   unitPriceCents: event.priceCents,
   totalPriceCents: event.priceCents * tickets,
-  status: 'CONFIRMED',
+  status: 'confirmed',
   bookedAt: '2099-01-01T12:00:00.000Z',
 });
 
