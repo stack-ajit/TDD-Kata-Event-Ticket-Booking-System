@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { eventKeys, type EventItem } from '../api/events';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/ui/Alert';
@@ -12,9 +12,17 @@ import type { AdminNotice } from './AdminEventFormPage';
 
 export function AdminEventsPage() {
   const { api } = useAuth();
-  const routeNotice = (useLocation().state as AdminNotice | null)?.notice;
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
-  const notice = actionNotice ?? routeNotice;
+  const location = useLocation();
+  const navigate = useNavigate();
+  // A confirmation from the create or edit page arrives in the history
+  // entry's state. Keep it on screen, then clear it from history so a
+  // reload or Back does not show it again.
+  const [notice, setNotice] = useState<string | null>(
+    () => (location.state as AdminNotice | null)?.notice ?? null,
+  );
+  useEffect(() => {
+    if (location.state) void navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
   const events = useQuery({
     queryKey: eventKeys.list(''),
     queryFn: () => api.get<{ data: EventItem[] }>('/api/events').then((body) => body.data),
@@ -75,11 +83,11 @@ export function AdminEventsPage() {
           <AdminEventList
             events={events.data}
             onAddSeats={(event) => {
-              setActionNotice(null);
+              setNotice(null);
               setAddingTo(event);
             }}
             onDelete={(event) => {
-              setActionNotice(null);
+              setNotice(null);
               setDeleting(event);
             }}
           />
@@ -93,7 +101,7 @@ export function AdminEventsPage() {
           onAdded={(updated, added) => {
             setAddingTo(null);
             const left = updated.seatsAvailable.toLocaleString('en-IN');
-            setActionNotice(
+            setNotice(
               `Added ${added.toLocaleString('en-IN')} ${added === 1 ? 'seat' : 'seats'} to ${updated.name}. ${left} ${updated.seatsAvailable === 1 ? 'seat' : 'seats'} left now.`,
             );
           }}
@@ -106,7 +114,7 @@ export function AdminEventsPage() {
           onClose={() => setDeleting(null)}
           onDeleted={(gone) => {
             setDeleting(null);
-            setActionNotice(`Deleted ${gone.name} (${gone.code}).`);
+            setNotice(`Deleted ${gone.name} (${gone.code}).`);
           }}
         />
       )}
