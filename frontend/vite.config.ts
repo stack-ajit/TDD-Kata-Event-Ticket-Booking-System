@@ -10,6 +10,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
+    // Page tests click and type through whole flows; 5 s was too tight on a
+    // slower Windows PC running 15 jsdom files in parallel.
+    testTimeout: 15_000,
     // A known value, so tests never depend on a developer's .env.
     // Indian time, so date tests are exact and match the app's main audience.
     env: { VITE_API_URL: 'http://api.test', TZ: 'Asia/Kolkata' },

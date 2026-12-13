@@ -26,7 +26,8 @@ export function renderApp(path = '/') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const auth: { current: AuthContextValue | null } = { current: null };
   const location = { current: path };
-  const user = userEvent.setup();
+  // No pause between keystrokes: long typing stays fast on slower PCs.
+  const user = userEvent.setup({ delay: null });
   const view = render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
