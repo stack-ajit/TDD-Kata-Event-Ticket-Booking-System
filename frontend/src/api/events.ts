@@ -14,3 +14,9 @@ export interface EventItem {
   isSoldOut: boolean;
   hasStarted: boolean;
 }
+
+/** Query-cache keys for events, so a booking can refresh every event list. */
+export const eventKeys = {
+  all: ['events'] as const,
+  list: (search: string) => ['events', 'list', search] as const,
+};
