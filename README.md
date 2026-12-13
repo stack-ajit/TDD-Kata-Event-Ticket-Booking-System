@@ -4,13 +4,13 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 11 of 12 complete.** The backend API is feature-complete and documented:
+> **Status: Phase 12a complete; Phase 12b (final delivery) next.** The backend API is feature-complete and documented:
 > users can register, log in, list and search upcoming events, book tickets, see their bookings
 > and cancel them; admins can also create, edit and delete events and add seats, all behind the
 > security layer (token checks, admin-only checks, security headers, CORS, rate limiting), with
 > interactive OpenAPI docs at `/api/docs`. The React frontend has sign-up, login, logout,
 > session expiry, route guards, the event list with search and filters, booking, and My bookings
-> with cancellation; the admin screens come in Phase 12. Sections marked _pending_ will be filled with real results, not placeholders.
+> with cancellation, and the admin screens to create, edit and delete events and add seats. Sections marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
 
@@ -143,7 +143,20 @@ and the login form says it cannot reach the server.
 - **Dialogs** keep focus inside, close with Escape, and give focus back to the button that
   opened them.
 
-The admin page is a placeholder until Phase 12.
+- **Admin: events table** (admins only, at `/admin`). Upcoming events with code, name and
+  venue, category, local start time, price, seats left and status, plus Edit, Add seats and
+  Delete. Below 768px wide it becomes a list of cards with the same details and actions. Loading,
+  empty and error states are shown. Like the customer list, it shows upcoming events only.
+- **Admin: create and edit** (`/admin/events/new`, `/admin/events/:id/edit`). Price in rupees,
+  start time in your local time (sent as ISO with its offset, e.g. `+05:30`). The form applies
+  the API's own limits before sending (code of 3 to 32 letters, digits or hyphens; name and
+  venue up to 150 characters; a future start; price up to ₹1,00,000; 0 to 1,00,000 seats), and
+  the API's field errors (such as "Another event already uses this code.") appear beside the
+  right box. Seats are read-only when editing: use Add seats.
+- **Admin: Add seats** dialog. A whole number from 1 up to the room left under the 1,00,000
+  seat cap; the API's `SEAT_LIMIT_EXCEEDED` and `EVENT_STARTED` messages are shown in the dialog.
+- **Admin: Delete** asks "Delete Rock Night (ROCK-2099)? This cannot be undone." An event with
+  any booking can't be deleted: the API's message is shown and the event stays.
 
 A contract test checks that the frontend's fixed value lists (booking statuses, event
 categories) match `backend/openapi.yaml`, so test fixtures can't drift from the real API.
