@@ -1,4 +1,6 @@
-export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
+/** As the API sends them (see BookingStatus in backend/openapi.yaml). */
+export const BOOKING_STATUSES = ['confirmed', 'cancelled'] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 /** POST /api/events/:id/book answers with this. Money is in paise. */
 export interface Booking {

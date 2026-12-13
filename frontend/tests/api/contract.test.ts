@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BOOKING_STATUSES } from '../../src/api/bookings';
 import { EVENT_CATEGORIES } from '../../src/api/events';
@@ -9,10 +9,11 @@ import { EVENT_CATEGORIES } from '../../src/api/events';
  * backend's OpenAPI spec, so a test fixture can't drift from the real API
  * (Phase 11 shipped "CONFIRMED" in fixtures while the API sends "confirmed").
  */
-const spec = readFileSync(
-  fileURLToPath(new URL('../../../backend/openapi.yaml', import.meta.url)),
-  'utf8',
-);
+// Vitest runs from frontend/, the folder next to backend/.
+const spec = readFileSync(resolve(process.cwd(), '../backend/openapi.yaml'), 'utf8').replace(
+  /\r\n/g,
+  '\n',
+); // Windows checkouts may use CRLF.
 
 function enumOf(schema: string): string[] {
   const match = new RegExp(`\\n    ${schema}:\\n(?:      .*\\n)*?      enum: \\[([^\\]]*)\\]`).exec(

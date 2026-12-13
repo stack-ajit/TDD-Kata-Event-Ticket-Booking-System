@@ -4,8 +4,8 @@ import { Button } from '../../components/ui/Button';
 import { formatDateTime, formatRupees } from '../../lib/format';
 
 const STATUS: Record<BookingStatus, { label: string; style: string }> = {
-  CONFIRMED: { label: 'Confirmed', style: 'bg-emerald-100 text-emerald-800' },
-  CANCELLED: { label: 'Cancelled', style: 'bg-slate-200 text-slate-700' },
+  confirmed: { label: 'Confirmed', style: 'bg-emerald-100 text-emerald-800' },
+  cancelled: { label: 'Cancelled', style: 'bg-slate-200 text-slate-700' },
 };
 
 export function ticketsText(tickets: number): string {
