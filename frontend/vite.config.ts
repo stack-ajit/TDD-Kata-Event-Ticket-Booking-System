@@ -11,7 +11,8 @@ export default defineConfig({
     setupFiles: ['tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
     // A known value, so tests never depend on a developer's .env.
-    env: { VITE_API_URL: 'http://api.test' },
+    // Indian time, so date tests are exact and match the app's main audience.
+    env: { VITE_API_URL: 'http://api.test', TZ: 'Asia/Kolkata' },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
