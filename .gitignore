@@ -14,6 +14,7 @@ build/
 coverage/
 backend/coverage/
 frontend/coverage/
+!docs/test-report/**/coverage/
 
 # Logs and OS files
 *.log

@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="188" failures="0" errors="0" time="39.690170057">
+    <testsuite name="tests/api/client.test.ts" timestamp="2026-12-13T10:55:43.783Z" hostname="vm" tests="12" failures="0" errors="0" skipped="0" time="0.141578199">
+        <testcase classname="tests/api/client.test.ts" name="resolveApiUrl &gt; defaults to http://localhost:4000 when VITE_API_URL is not set" time="0.002150419">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="resolveApiUrl &gt; uses the given URL without a trailing slash" time="0.000331848">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="resolveApiUrl &gt; is what the app uses in tests (VITE_API_URL=http://api.test)" time="0.000287974">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; sends a JSON body to the base URL and returns the parsed JSON" time="0.052205747">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; sends the token as a bearer header when there is one" time="0.005892184">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; sends no Authorization header without a token" time="0.004141177">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; returns undefined for 204 No Content" time="0.003980298">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; throws an ApiError with the server’s status, code, message and field details" time="0.019044307">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; throws a generic ApiError when an error response is not our JSON shape" time="0.014909592">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; throws NETWORK_ERROR when the server cannot be reached" time="0.006347339">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; reports a 401 on a request that sent a token, passing that token" time="0.00428242">
+        </testcase>
+        <testcase classname="tests/api/client.test.ts" name="createApiClient &gt; does not treat a 401 without a token (a wrong password) as an expired session" time="0.017063325">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/api/contract.test.ts" timestamp="2026-12-13T10:55:43.789Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="0.010660173">
+        <testcase classname="tests/api/contract.test.ts" name="API contract &gt; uses the booking statuses the API sends" time="0.002699038">
+        </testcase>
+        <testcase classname="tests/api/contract.test.ts" name="API contract &gt; uses the event categories the API accepts" time="0.000428044">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/app/layout.test.tsx" timestamp="2026-12-13T10:55:43.789Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="0.941211089">
+        <testcase classname="tests/app/layout.test.tsx" name="app layout &gt; shows a header with the app name, main navigation and the user’s name" time="0.448332807">
+        </testcase>
+        <testcase classname="tests/app/layout.test.tsx" name="app layout &gt; marks the current page in the navigation" time="0.083478026">
+        </testcase>
+        <testcase classname="tests/app/layout.test.tsx" name="app layout &gt; hides the Admin link from normal users" time="0.09078897">
+        </testcase>
+        <testcase classname="tests/app/layout.test.tsx" name="app layout &gt; shows the Admin link and an admin badge to admins" time="0.087958048">
+        </testcase>
+        <testcase classname="tests/app/layout.test.tsx" name="app layout &gt; has a skip link to the main content" time="0.07365494">
+        </testcase>
+        <testcase classname="tests/app/layout.test.tsx" name="app layout &gt; logs out: back to the login page, session gone, no expiry notice" time="0.102324679">
+        </testcase>
+        <testcase classname="tests/app/layout.test.tsx" name="app layout &gt; shows no app header on the login and sign-up pages" time="0.038738791">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/app/routes.test.tsx" timestamp="2026-12-13T10:55:43.790Z" hostname="vm" tests="14" failures="0" errors="0" skipped="0" time="2.09217344">
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; sends a logged-out visitor from /events to the login page" time="0.239611601">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; sends a logged-out visitor from /bookings to the login page" time="0.04767704">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; sends a logged-out visitor from /admin to the login page" time="0.044822945">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; sends a logged-out visitor from / to the login page" time="0.031973773">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; returns to the page that was asked for after logging in" time="0.585743783">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; opens / as the events page when logged in" time="0.08368972">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; sends a normal user away from the admin page to the events page" time="0.065079098">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; lets an admin open the admin page" time="0.04922589">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; sends a logged-in user from /login to the events page" time="0.047581254">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; sends a logged-in user from /register to the events page" time="0.044639658">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="route guards &gt; shows a not-found page for unknown addresses" time="0.064608676">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="session expiry &gt; sends the user to login with the expiry notice, then back to the same page" time="0.433322193">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="session expiry &gt; does not loop: a wrong password on the login page just shows its error" time="0.317293849">
+        </testcase>
+        <testcase classname="tests/app/routes.test.tsx" name="session expiry &gt; shows no expiry notice when the visitor was simply logged out" time="0.027687374">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/auth/AuthProvider.test.tsx" timestamp="2026-12-13T10:55:43.792Z" hostname="vm" tests="18" failures="0" errors="0" skipped="0" time="0.210546248">
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; starts logged out when nothing is saved" time="0.023399252">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; logs in: posts the credentials, saves the session and exposes the user" time="0.06406277">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; marks an admin as admin" time="0.015318097">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; rejects a wrong password with the API error and stays logged out, with no expiry notice" time="0.007888507">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; registers and is logged in straight away" time="0.010036651">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; restores a saved session after a page reload" time="0.002042723">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; sends the saved token on API calls" time="0.004989261">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; ignores and removes a saved session that is not JSON" time="0.001792328">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; ignores and removes a saved session that is missing the token" time="0.001455569">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; ignores and removes a saved session that is an unknown role" time="0.00140975">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; ignores and removes a saved session that is a user without an id" time="0.001349023">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; ignores and removes a saved session that is null" time="0.001416675">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; logs out: clears the user, the saved session and cached data" time="0.003146247">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; ends the session with the expiry notice when an authenticated call gets 401" time="0.009090533">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; handles several 401s at once as one expiry" time="0.010978762">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; does not end a new session because of a late 401 for the old token" time="0.013976795">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; clears the notice on request" time="0.011544795">
+        </testcase>
+        <testcase classname="tests/auth/AuthProvider.test.tsx" name="AuthProvider &gt; clears the notice on the next successful login" time="0.016517257">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/features/BookingDialog.test.tsx" timestamp="2026-12-13T10:55:43.795Z" hostname="vm" tests="8" failures="0" errors="0" skipped="0" time="4.693326024">
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; opens for the chosen event with one ticket, its details and the total" time="0.96090308">
+        </testcase>
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; updates the total as tickets change and keeps the count between 1 and the seats left" time="0.546473911">
+        </testcase>
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; refuses a count that is not a whole number or is more than the seats left" time="0.661658111">
+        </testcase>
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; books, closes, confirms on the page and refreshes the seats left" time="0.62754206">
+        </testcase>
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; on a seat conflict keeps the dialog open with the message and the new seat count" time="0.621231056">
+        </testcase>
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; when the event sells out meanwhile, says so and cannot confirm" time="0.371303441">
+        </testcase>
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; closes on Escape and on Cancel without booking, and gives focus back to Book" time="0.560725395">
+        </testcase>
+        <testcase classname="tests/features/BookingDialog.test.tsx" name="Booking dialog &gt; keeps Tab and Shift+Tab inside the dialog" time="0.330098745">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/features/EventCard.test.tsx" timestamp="2026-12-13T10:55:43.797Z" hostname="vm" tests="10" failures="0" errors="0" skipped="0" time="0.558611587">
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; shows the name, category, venue, local date and time, price and seats left" time="0.227362291">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; puts the start time in a machine-readable &lt;time&gt; element" time="0.042878537">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; shows &quot;Free&quot; for a free event" time="0.038246061">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; warns when seats are low: 10 -&gt; &quot;Only 10 left&quot;" time="0.026703163">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; warns when seats are low: 2 -&gt; &quot;Only 2 left&quot;" time="0.027658255">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; warns when seats are low: 1 -&gt; &quot;Only 1 left&quot;" time="0.02817925">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; shows no low-seat warning above 10" time="0.026173751">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; lets the user book: the button names the event and calls onBook" time="0.052365628">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; disables booking for a sold-out event and says why" time="0.047249634">
+        </testcase>
+        <testcase classname="tests/features/EventCard.test.tsx" name="EventCard &gt; disables booking for an event that has started and says why" time="0.032770101">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/features/admin/AddSeatsDialog.test.tsx" timestamp="2026-12-13T10:55:43.798Z" hostname="vm" tests="8" failures="0" errors="0" skipped="0" time="4.08280916">
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; opens with the current seats, the room left under the cap, and focus in the box" time="0.868409378">
+        </testcase>
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; refuses a count that is not a whole number, or more than the cap allows" time="0.754124121">
+        </testcase>
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; says when the event is already at the cap" time="0.29616505">
+        </testcase>
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; adds the seats, closes, confirms and shows the new count" time="0.612935831">
+        </testcase>
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; on SEAT_LIMIT_EXCEEDED keeps the dialog open with the message and reloads the list" time="0.419664186">
+        </testcase>
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; on EVENT_STARTED keeps the dialog open with the message and reloads the list" time="0.419299859">
+        </testcase>
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; closes on Escape and on Cancel, giving focus back to its button" time="0.38481456">
+        </testcase>
+        <testcase classname="tests/features/admin/AddSeatsDialog.test.tsx" name="Add seats dialog &gt; keeps Tab inside the dialog" time="0.30858241">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/features/admin/DeleteEventDialog.test.tsx" timestamp="2026-12-13T10:55:43.800Z" hostname="vm" tests="5" failures="0" errors="0" skipped="0" time="2.121314053">
+        <testcase classname="tests/features/admin/DeleteEventDialog.test.tsx" name="Delete event dialog &gt; asks first, naming the event and its code, with Keep event focused" time="0.71212574">
+        </testcase>
+        <testcase classname="tests/features/admin/DeleteEventDialog.test.tsx" name="Delete event dialog &gt; closes on Escape without deleting" time="0.225789494">
+        </testcase>
+        <testcase classname="tests/features/admin/DeleteEventDialog.test.tsx" name="Delete event dialog &gt; deletes on confirm, confirms and removes the event from the list" time="0.517994595">
+        </testcase>
+        <testcase classname="tests/features/admin/DeleteEventDialog.test.tsx" name="Delete event dialog &gt; shows the server message when the event has bookings, and keeps it in the list" time="0.383371911">
+        </testcase>
+        <testcase classname="tests/features/admin/DeleteEventDialog.test.tsx" name="Delete event dialog &gt; reloads the list when the event was already gone" time="0.271844687">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/features/admin/eventRules.test.ts" timestamp="2026-12-13T10:55:43.801Z" hostname="vm" tests="18" failures="0" errors="0" skipped="0" time="0.019556433">
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="local time and ISO &gt; sends the local time typed by the admin as ISO with the India offset" time="0.004271035">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="local time and ISO &gt; shows a stored time in the local date-time box" time="0.000362049">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="local time and ISO &gt; fills the edit form from an event: rupees, local time, seats as text" time="0.001128007">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; builds the create body: trimmed, code in capitals, paise, ISO with offset, seats" time="0.000734952">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; leaves seats out of the edit body (seats change only through Add seats)" time="0.000839252">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; reports every empty field" time="0.000238905">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; rejects the code &quot;AB&quot; (too short) with the API rule" time="0.000563405">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; rejects the code &quot;AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&quot; (too long) with the API rule" time="0.000145845">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; rejects the code &quot;ROCK 2099&quot; (a space) with the API rule" time="0.000199055">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; rejects the code &quot;ROCK_2099&quot; (an underscore) with the API rule" time="0.000133142">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; allows 150 characters of name and venue, not 151" time="0.000367043">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; rejects a category that is not on the list" time="0.000162654">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; requires a start time in the future" time="0.000204306">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; accepts prices from ₹0 to ₹1,00,000 and refuses anything else" time="0.000760318">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="checking the event form &gt; accepts 0 to 1,00,000 seats as a whole number" time="0.000376042">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="server errors on the form &gt; puts a taken code under Code" time="0.000349736">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="server errors on the form &gt; maps the API field names in validation details to the form boxes" time="0.000207288">
+        </testcase>
+        <testcase classname="tests/features/admin/eventRules.test.ts" name="server errors on the form &gt; returns nothing for errors that belong to no field" time="0.000133351">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/journey/admin-journey.test.tsx" timestamp="2026-12-13T10:55:43.805Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="4.163622823">
+        <testcase classname="tests/journey/admin-journey.test.tsx" name="An admin and a customer &gt; admin creates an event, a customer books it out, delete is refused, added seats reach the customer" time="4.146180869">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/journey/booking-journey.test.tsx" timestamp="2026-12-13T10:55:43.806Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="1.60039882">
+        <testcase classname="tests/journey/booking-journey.test.tsx" name="A customer journey &gt; logs in, searches, books, sees the booking, cancels it and gets the seats back" time="1.590253759">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/lib/format.test.ts" timestamp="2026-12-13T10:55:43.806Z" hostname="vm" tests="24" failures="0" errors="0" skipped="0" time="0.015545291">
+        <testcase classname="tests/lib/format.test.ts" name="formatRupees (prices are stored in paise) &gt; 150000 paise -&gt; ₹1,500.00 (Indian digit grouping, two decimals)" time="0.002666973">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="formatRupees (prices are stored in paise) &gt; 0 paise -&gt; ₹0.00 (Indian digit grouping, two decimals)" time="0.000292073">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="formatRupees (prices are stored in paise) &gt; 5 paise -&gt; ₹0.05 (Indian digit grouping, two decimals)" time="0.000267885">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="formatRupees (prices are stored in paise) &gt; 123456789 paise -&gt; ₹12,34,567.89 (Indian digit grouping, two decimals)" time="0.000115408">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="formatRupees (prices are stored in paise) &gt; 10000000 paise -&gt; ₹1,00,000.00 (Indian digit grouping, two decimals)" time="0.000100504">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; &quot;1500&quot; -&gt; 150000 paise" time="0.000374983">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; &quot;1,500&quot; -&gt; 150000 paise" time="0.000153871">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; &quot;1,50,000.5&quot; -&gt; 15000050 paise" time="0.000103565">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; &quot;  99.99 &quot; -&gt; 9999 paise" time="0.000181979">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; &quot;0&quot; -&gt; 0 paise" time="0.000101446">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; &quot;.5&quot; -&gt; 50 paise" time="0.000095041">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns undefined for an empty box (no filter)" time="0.00021036">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns null for &quot;-1&quot; (not a valid amount)" time="0.000145411">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns null for &quot;abc&quot; (not a valid amount)" time="0.000093357">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns null for &quot;1.234&quot; (not a valid amount)" time="0.00009094">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns null for &quot;1e3&quot; (not a valid amount)" time="0.000089892">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns null for &quot;₹&quot; (not a valid amount)" time="0.000129413">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns null for &quot;1..2&quot; (not a valid amount)" time="0.000133514">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; returns null for &quot;1,5,0,0.0.0&quot; (not a valid amount)" time="0.000172702">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="rupeesToPaise (what the user types in a price filter) &gt; round-trips with paiseToRupeesInput, for putting a URL value back in the box" time="0.000378068">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="dates, shown in the viewer’s time zone (tests run in Asia/Kolkata) &gt; formats the date, the time and both" time="0.000350189">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="dates, shown in the viewer’s time zone (tests run in Asia/Kolkata) &gt; uses the local day, which can differ from the UTC day" time="0.000133691">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="dates, shown in the viewer’s time zone (tests run in Asia/Kolkata) &gt; turns a date box value into the start or end of that local day" time="0.000207607">
+        </testcase>
+        <testcase classname="tests/lib/format.test.ts" name="dates, shown in the viewer’s time zone (tests run in Asia/Kolkata) &gt; turns an ISO time back into the local day for the date box" time="0.000185264">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pages/AdminEventForm.test.tsx" timestamp="2026-12-13T10:55:43.813Z" hostname="vm" tests="13" failures="0" errors="0" skipped="0" time="6.16253364">
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Creating an event &gt; has a labelled form with the rules as hints, and a way back" time="0.618728276">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Creating an event &gt; shows every problem beside its box, focuses the first, and sends nothing" time="0.46574172">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Creating an event &gt; creates the event and goes back to the list with a confirmation" time="1.003876251">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Creating an event &gt; shows the confirmation once: it is not kept in history to reappear on reload" time="0.746961038">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Creating an event &gt; puts a taken code under Code and stays on the form" time="0.589707275">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Creating an event &gt; puts the API’s field errors beside the matching boxes" time="0.731872619">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Creating an event &gt; shows other server errors in an alert" time="0.607856017">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Editing an event &gt; opens from the list with every field filled in and seats read-only" time="0.345163505">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Editing an event &gt; saves the changes without seats and goes back to the list with a confirmation" time="0.358665164">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Editing an event &gt; puts a taken code under Code" time="0.102733229">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Editing an event &gt; says so when the event was deleted while editing" time="0.218864277">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Editing an event &gt; explains when the event is not in the upcoming list" time="0.111112723">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventForm.test.tsx" name="Editing an event &gt; shows a loading message, then an error with Retry if the events cannot be loaded" time="0.249500925">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pages/AdminEventsPage.test.tsx" timestamp="2026-12-13T10:55:43.815Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="1.255060804">
+        <testcase classname="tests/pages/AdminEventsPage.test.tsx" name="Admin events page &gt; shows a loading message, then a table of upcoming events with their details" time="0.628038399">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventsPage.test.tsx" name="Admin events page &gt; links to the new-event page and to each event’s edit page, with add-seats and delete buttons" time="0.178273267">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventsPage.test.tsx" name="Admin events page &gt; shows an empty state with a way to create the first event" time="0.073596902">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventsPage.test.tsx" name="Admin events page &gt; shows the error and a Retry button that loads again" time="0.160380092">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventsPage.test.tsx" name="Admin events page &gt; shows cards instead of a table on a phone-sized screen, with the same details and actions" time="0.09418841">
+        </testcase>
+        <testcase classname="tests/pages/AdminEventsPage.test.tsx" name="Admin events page &gt; switches between table and cards when the screen is resized" time="0.107546363">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pages/EventSearch.test.tsx" timestamp="2026-12-13T10:55:43.817Z" hostname="vm" tests="10" failures="0" errors="0" skipped="0" time="3.498550232">
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; sends nothing while typing and searches with every filter when Search is pressed" time="1.315617153">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; searches when Enter is pressed in a box, sending only the filled filters" time="0.409665545">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; fills the boxes from the URL and searches straight away" time="0.155651249">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; lists every event again when the boxes are emptied and Search is pressed" time="0.323441648">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; Clear empties every box and the URL and lists every event" time="0.266193673">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; rejects an amount that is not in rupees without calling the API" time="0.297167631">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; rejects reversed price and date ranges without calling the API" time="0.465574074">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; shows filter errors for bad values in the URL instead of searching" time="0.064321427">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; shows the server message when the API rejects a search" time="0.048934796">
+        </testcase>
+        <testcase classname="tests/pages/EventSearch.test.tsx" name="Searching and filtering events &gt; says so when no event matches, and Clear from there lists everything" time="0.141258405">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pages/EventsPage.test.tsx" timestamp="2026-12-13T10:55:43.819Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.920500171">
+        <testcase classname="tests/pages/EventsPage.test.tsx" name="Events page &gt; shows a loading message, then every upcoming event in the order the API sends" time="0.57748751">
+        </testcase>
+        <testcase classname="tests/pages/EventsPage.test.tsx" name="Events page &gt; says &quot;1 upcoming event&quot; for one" time="0.03642083">
+        </testcase>
+        <testcase classname="tests/pages/EventsPage.test.tsx" name="Events page &gt; shows an empty state when there are no upcoming events" time="0.027715787">
+        </testcase>
+        <testcase classname="tests/pages/EventsPage.test.tsx" name="Events page &gt; shows the error and a Retry button that loads again" time="0.265729128">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pages/LoginPage.test.tsx" timestamp="2026-12-13T10:55:43.820Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="2.868954132">
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; has a heading, labelled fields, a submit button and a link to sign up" time="0.370795042">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; shows field errors for an empty form, focuses the first one, and sends nothing" time="0.190555596">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; rejects a malformed email before sending" time="0.405629979">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; shows the server’s message for a wrong password and stays on the page" time="0.407295272">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; puts server field errors under the matching field" time="0.285429839">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; shows the message when there have been too many attempts" time="0.324529159">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; explains when the server cannot be reached" time="0.281930438">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; disables the button while logging in, so it cannot be sent twice" time="0.352983925">
+        </testcase>
+        <testcase classname="tests/pages/LoginPage.test.tsx" name="Login page &gt; logs in and goes to the events page" time="0.236609649">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pages/MyBookingsPage.test.tsx" timestamp="2026-12-13T10:55:43.822Z" hostname="vm" tests="8" failures="0" errors="0" skipped="0" time="1.817830308">
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="My bookings page &gt; shows a loading message, then each booking with its status, tickets, prices and times" time="0.594417381">
+        </testcase>
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="My bookings page &gt; hides Cancel when the API says the booking cannot be cancelled (event started)" time="0.075607234">
+        </testcase>
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="My bookings page &gt; shows an empty state with a link to the events" time="0.10773712">
+        </testcase>
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="My bookings page &gt; shows the error and a Retry button that loads again" time="0.194324719">
+        </testcase>
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="Cancelling a booking &gt; asks first, naming the tickets and the event, and warns it cannot be undone" time="0.232509046">
+        </testcase>
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="Cancelling a booking &gt; says &quot;1 ticket&quot; for a single ticket" time="0.119765875">
+        </testcase>
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="Cancelling a booking &gt; cancels on confirm, shows it as cancelled and refreshes the list" time="0.260935391">
+        </testcase>
+        <testcase classname="tests/pages/MyBookingsPage.test.tsx" name="Cancelling a booking &gt; shows the server message if cancelling fails, and reloads the list" time="0.222185298">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/pages/RegisterPage.test.tsx" timestamp="2026-12-13T10:55:43.823Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="2.4889394">
+        <testcase classname="tests/pages/RegisterPage.test.tsx" name="Register page &gt; has a heading, labelled fields with autocomplete, the password rule and a link to log in" time="0.290180507">
+        </testcase>
+        <testcase classname="tests/pages/RegisterPage.test.tsx" name="Register page &gt; shows every missing field, focuses the first, and sends nothing" time="0.227043634">
+        </testcase>
+        <testcase classname="tests/pages/RegisterPage.test.tsx" name="Register page &gt; applies the backend’s limits: name up to 100, password 8 characters to 72 bytes" time="0.869908097">
+        </testcase>
+        <testcase classname="tests/pages/RegisterPage.test.tsx" name="Register page &gt; shows &quot;email already registered&quot; on the email field" time="0.376016052">
+        </testcase>
+        <testcase classname="tests/pages/RegisterPage.test.tsx" name="Register page &gt; shows other server errors in an alert" time="0.308820693">
+        </testcase>
+        <testcase classname="tests/pages/RegisterPage.test.tsx" name="Register page &gt; sends trimmed values, logs in at once and goes to the events page" time="0.339313807">
+        </testcase>
+        <testcase classname="tests/pages/RegisterPage.test.tsx" name="Register page &gt; is reachable from the login page" time="0.068562496">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/repo/module-names.test.ts" timestamp="2026-12-13T10:55:43.825Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="0.01689962">
+        <testcase classname="tests/repo/module-names.test.ts" name="module names &gt; in src/ no two modules in a folder differ only in case" time="0.006102675">
+        </testcase>
+        <testcase classname="tests/repo/module-names.test.ts" name="module names &gt; in tests/ no two modules in a folder differ only in case" time="0.001185701">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/smoke.test.ts" timestamp="2026-12-13T10:55:43.825Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="0.00954841">
+        <testcase classname="tests/smoke.test.ts" name="runs in a browser-like environment" time="0.002327806">
+        </testcase>
+    </testsuite>
+</testsuites>

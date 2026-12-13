@@ -1,0 +1,1091 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="500" failures="0" errors="0" time="15.199591391">
+    <testsuite name="tests/integration/auth/login.test.ts" timestamp="2026-12-13T10:55:20.573Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="0.439021244">
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; returns 200 with the user and a verified HS256 token expiring in 1 hour (API-02, AUTH-02)" time="0.250431095">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; accepts the email in any letter case and with spaces" time="0.021074883">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; puts the admin role in the token for an admin" time="0.025807776">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; returns 401 INVALID_CREDENTIALS for a wrong password" time="0.022257408">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; returns exactly the same 401 for an unknown email, so accounts cannot be discovered" time="0.02744801">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; rejects a password over 72 bytes instead of letting bcrypt truncate it" time="0.023247954">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; returns 400 for missing email" time="0.02554069">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; returns 400 for missing password" time="0.01809964">
+        </testcase>
+        <testcase classname="tests/integration/auth/login.test.ts" name="POST /api/auth/login &gt; returns 400 for invalid email" time="0.019286822">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/auth/register-validation.test.ts" timestamp="2026-12-13T10:55:20.578Z" hostname="vm" tests="14" failures="0" errors="0" skipped="0" time="0.379157136">
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects a name that is missing" time="0.066299197">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects a name that is blank" time="0.011796389">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects a name that is longer than 100 characters" time="0.010824354">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects an email that is missing" time="0.011682331">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects an email that is not an email" time="0.01286782">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects a password shorter than 8 characters" time="0.010931241">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; 72-byte password limit (bcrypt ignores bytes after 72) &gt; accepts 72 ASCII characters" time="0.139945759">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; 72-byte password limit (bcrypt ignores bytes after 72) &gt; accepts 36 two-byte characters (72 bytes)" time="0.023715777">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; 72-byte password limit (bcrypt ignores bytes after 72) &gt; accepts 18 four-byte emoji (72 bytes)" time="0.01567907">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; 72-byte password limit (bcrypt ignores bytes after 72) &gt; rejects 73 ASCII characters" time="0.011469645">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; 72-byte password limit (bcrypt ignores bytes after 72) &gt; rejects 37 characters that are 73 bytes" time="0.010936638">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; 72-byte password limit (bcrypt ignores bytes after 72) &gt; rejects 19 emoji (76 bytes, but only 38 UTF-16 units)" time="0.011496874">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects a second registration with the same email, in any letter case, with 409" time="0.027428789">
+        </testcase>
+        <testcase classname="tests/integration/auth/register-validation.test.ts" name="POST /api/auth/register validation &gt; rejects a body that is not a JSON object" time="0.009680882">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/auth/register.test.ts" timestamp="2026-12-13T10:55:20.582Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.293842044">
+        <testcase classname="tests/integration/auth/register.test.ts" name="POST /api/auth/register &gt; creates a user and returns 201 with the user and a token (API-01, AUTH-01)" time="0.196632589">
+        </testcase>
+        <testcase classname="tests/integration/auth/register.test.ts" name="POST /api/auth/register &gt; returns a token whose HS256 signature verifies, for this user, expiring in 1 hour" time="0.023843574">
+        </testcase>
+        <testcase classname="tests/integration/auth/register.test.ts" name="POST /api/auth/register &gt; returns a token that fails verification with any other secret" time="0.018522727">
+        </testcase>
+        <testcase classname="tests/integration/auth/register.test.ts" name="POST /api/auth/register &gt; stores a bcrypt hash, never the plain password" time="0.019469899">
+        </testcase>
+        <testcase classname="tests/integration/auth/register.test.ts" name="POST /api/auth/register &gt; lowercases and trims the email before saving" time="0.015806313">
+        </testcase>
+        <testcase classname="tests/integration/auth/register.test.ts" name="POST /api/auth/register &gt; ignores a role in the request, so nobody can register as admin" time="0.015197702">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/body-errors.test.ts" timestamp="2026-12-13T10:55:20.583Z" hostname="vm" tests="3" failures="0" errors="0" skipped="0" time="0.058998831">
+        <testcase classname="tests/integration/body-errors.test.ts" name="request bodies rejected by the JSON parser &gt; answers a body over 10 KB with 413 PAYLOAD_TOO_LARGE" time="0.038201615">
+        </testcase>
+        <testcase classname="tests/integration/body-errors.test.ts" name="request bodies rejected by the JSON parser &gt; still accepts a body just under 10 KB (it reaches validation)" time="0.014835362">
+        </testcase>
+        <testcase classname="tests/integration/body-errors.test.ts" name="request bodies rejected by the JSON parser &gt; answers a JSON body in an unsupported charset with 415 UNSUPPORTED_MEDIA_TYPE" time="0.003981458">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/book-event-concurrency.test.ts" timestamp="2026-12-13T10:55:20.584Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="0.381242027">
+        <testcase classname="tests/integration/bookings/book-event-concurrency.test.ts" name="POST /api/events/:id/book under concurrency (BR-03, the last-seat race) &gt; sells exactly 3 of 3 seats to 10 simultaneous 1-ticket requests; the other 7 get 409" time="0.258627958">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-concurrency.test.ts" name="POST /api/events/:id/book under concurrency (BR-03, the last-seat race) &gt; never oversells with multi-ticket requests: 20 requests for 2 tickets against 7 seats" time="0.118339766">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/book-event-rules.test.ts" timestamp="2026-12-13T10:55:20.585Z" hostname="vm" tests="8" failures="0" errors="0" skipped="0" time="0.341418328">
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; an event that has started (BR-05) &gt; returns 409 EVENT_STARTED when it started a day ago, and books nothing" time="0.181982434">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; an event that has started (BR-05) &gt; returns 409 EVENT_STARTED when it starts exactly now, and books nothing" time="0.021272409">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; an event that has started (BR-05) &gt; still books an event that starts one millisecond from now" time="0.035988057">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; an event that has started (BR-05) &gt; reports EVENT_STARTED before INSUFFICIENT_SEATS when both apply" time="0.018783274">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; not enough seats (BR-03) &gt; returns 409 INSUFFICIENT_SEATS with the seats left, and books nothing" time="0.019802381">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; not enough seats (BR-03) &gt; uses the singular for one seat left" time="0.015440606">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; not enough seats (BR-03) &gt; returns 409 INSUFFICIENT_SEATS for a sold-out event" time="0.01779123">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-rules.test.ts" name="POST /api/events/:id/book business rules (BR-03, BR-04, BR-05) &gt; not enough seats (BR-03) &gt; rejects a second booking that would oversell, after a first one succeeds" time="0.025510959">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/book-event-validation.test.ts" timestamp="2026-12-13T10:55:20.586Z" hostname="vm" tests="14" failures="0" errors="0" skipped="0" time="0.382830484">
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for a numeric string, and books nothing" time="0.077989324">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for a decimal, and books nothing" time="0.018944752">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for zero, and books nothing" time="0.016294436">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for a negative number, and books nothing" time="0.013697217">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for null, and books nothing" time="0.013984849">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for a missing field, and books nothing" time="0.012497193">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for a boolean, and books nothing" time="0.013713605">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR on tickets for more than the 100,000 seat limit, and books nothing" time="0.013707397">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 for an unknown field, naming it, and books nothing" time="0.014507197">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 for a request with no body, and books nothing" time="0.013744111">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 400 VALIDATION_ERROR for a malformed event id" time="0.012737984">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 404 NOT_FOUND for a well-formed id that does not exist" time="0.122826266">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 401 UNAUTHENTICATED with no token, and books nothing" time="0.016364514">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event-validation.test.ts" name="POST /api/events/:id/book validation (BR-02, BR-04) &gt; returns 401 UNAUTHENTICATED with a malformed token, and books nothing" time="0.016221372">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/book-event.test.ts" timestamp="2026-12-13T10:55:20.589Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.349011928">
+        <testcase classname="tests/integration/bookings/book-event.test.ts" name="POST /api/events/:id/book (API-08, BR-03, BR-06) &gt; books tickets for a user: 201 with the booking, and seats drop by the tickets booked" time="0.219540837">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event.test.ts" name="POST /api/events/:id/book (API-08, BR-03, BR-06) &gt; stores the booking with the user, the price at booking time and the total" time="0.026763402">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event.test.ts" name="POST /api/events/:id/book (API-08, BR-03, BR-06) &gt; keeps the booked price when the event price changes later (BR-06)" time="0.022630107">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event.test.ts" name="POST /api/events/:id/book (API-08, BR-03, BR-06) &gt; lets an admin book too (approved decision)" time="0.027140261">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event.test.ts" name="POST /api/events/:id/book (API-08, BR-03, BR-06) &gt; allows booking exactly the seats that are left, leaving the event sold out" time="0.025717078">
+        </testcase>
+        <testcase classname="tests/integration/bookings/book-event.test.ts" name="POST /api/events/:id/book (API-08, BR-03, BR-06) &gt; computes totals above the INTEGER range exactly (BIGINT)" time="0.021723939">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/cancel-booking-concurrency.test.ts" timestamp="2026-12-13T10:55:20.590Z" hostname="vm" tests="3" failures="0" errors="0" skipped="0" time="0.419895451">
+        <testcase classname="tests/integration/bookings/cancel-booking-concurrency.test.ts" name="POST /api/bookings/:id/cancel under concurrency (BR-09, BR-10) &gt; returns the seats once when the same booking is cancelled 5 times at once" time="0.20237648">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking-concurrency.test.ts" name="POST /api/bookings/:id/cancel under concurrency (BR-09, BR-10) &gt; returns every booking’s seats when 6 different bookings are cancelled at once" time="0.080834865">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking-concurrency.test.ts" name="POST /api/bookings/:id/cancel under concurrency (BR-09, BR-10) &gt; keeps seats and bookings consistent when cancels and bookings race on one event" time="0.123062197">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/cancel-booking.test.ts" timestamp="2026-12-13T10:55:20.591Z" hostname="vm" tests="15" failures="0" errors="0" skipped="0" time="0.471030335">
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; cancels the caller’s booking: 200, status cancelled, and the seats come back (BR-09)" time="0.204641216">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; lets an admin cancel their own booking" time="0.028559333">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; still cancels when the event starts one millisecond from now" time="0.021349432">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 404 NOT_FOUND for a well-formed id that does not exist" time="0.016774747">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 400 VALIDATION_ERROR for a malformed id" time="0.013608984">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 403 FORBIDDEN for another user’s booking (BR-07)" time="0.018293928">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 403 to an admin for someone else’s booking: only the booker may cancel" time="0.018691566">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; checks ownership before status: another user’s cancelled booking is still 403" time="0.018544917">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 409 ALREADY_CANCELLED and does not return the seats twice (BR-10)" time="0.017918401">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; refuses a second cancel after a first one succeeds" time="0.024885363">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 409 EVENT_STARTED when the event started a day ago (BR-08)" time="0.018133802">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 409 EVENT_STARTED when the event starts exactly now (BR-08)" time="0.017589356">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; reports ALREADY_CANCELLED before EVENT_STARTED when both apply" time="0.016922296">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 401 UNAUTHENTICATED with no token" time="0.016553271">
+        </testcase>
+        <testcase classname="tests/integration/bookings/cancel-booking.test.ts" name="POST /api/bookings/:id/cancel (API-11, BR-07 to BR-10) &gt; refusals change nothing &gt; returns 401 UNAUTHENTICATED with a malformed token" time="0.012420144">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/deleted-user.test.ts" timestamp="2026-12-13T10:55:20.594Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="0.207651492">
+        <testcase classname="tests/integration/bookings/deleted-user.test.ts" name="a valid token whose user no longer exists (approved decision 3) &gt; returns 401 UNAUTHENTICATED when booking, not 500, and takes no seats" time="0.203917873">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/bookings/my-bookings.test.ts" timestamp="2026-12-13T10:55:20.594Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.284856251">
+        <testcase classname="tests/integration/bookings/my-bookings.test.ts" name="GET /api/bookings/me (API-10) &gt; returns only the caller’s bookings, newest first, both statuses, with the event and canCancel" time="0.200960629">
+        </testcase>
+        <testcase classname="tests/integration/bookings/my-bookings.test.ts" name="GET /api/bookings/me (API-10) &gt; returns an empty list for a user with no bookings" time="0.019343103">
+        </testcase>
+        <testcase classname="tests/integration/bookings/my-bookings.test.ts" name="GET /api/bookings/me (API-10) &gt; gives an admin their own bookings only" time="0.019495709">
+        </testcase>
+        <testcase classname="tests/integration/bookings/my-bookings.test.ts" name="GET /api/bookings/me (API-10) &gt; ignores a userId query parameter: the user always comes from the token" time="0.015903076">
+        </testcase>
+        <testcase classname="tests/integration/bookings/my-bookings.test.ts" name="GET /api/bookings/me (API-10) &gt; returns 401 UNAUTHENTICATED with no token" time="0.012953219">
+        </testcase>
+        <testcase classname="tests/integration/bookings/my-bookings.test.ts" name="GET /api/bookings/me (API-10) &gt; returns 401 UNAUTHENTICATED with a malformed token" time="0.010732403">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/db/bookings.constraints.test.ts" timestamp="2026-12-13T10:55:20.596Z" hostname="vm" tests="12" failures="0" errors="0" skipped="0" time="0.279856536">
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; stores a booking as confirmed, with a booking time and no cancellation time (BR-06)" time="0.054118759">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; rejects 0 tickets" time="0.010589958">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; rejects negative tickets" time="0.019139725">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; rejects more than 100,000 tickets" time="0.017039647">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; rejects a negative unit price" time="0.020945843">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; rejects a total that is not unit price x tickets" time="0.021345018">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; stores the largest possible total without integer overflow" time="0.021580637">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; requires cancelled_at exactly when the status is cancelled" time="0.027038088">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; rejects a status outside confirmed and cancelled" time="0.012985649">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; rejects a booking for a user or event that does not exist" time="0.028018603">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; blocks deleting an event that has bookings, even cancelled ones" time="0.021352966">
+        </testcase>
+        <testcase classname="tests/integration/db/bookings.constraints.test.ts" name="bookings table constraints &gt; blocks deleting a user who has bookings" time="0.022160708">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/db/events.constraints.test.ts" timestamp="2026-12-13T10:55:20.597Z" hostname="vm" tests="16" failures="0" errors="0" skipped="0" time="0.329063734">
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; stores a valid event with generated id and timestamps" time="0.041552403">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects a second event with the same code (BR-01)" time="0.015208176">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects an event code that is lowercase" time="0.022469278">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects an event code that is too short" time="0.023159919">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects an event code that is spaces" time="0.021576791">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects an event code that is symbols" time="0.018727505">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects an event code longer than 32 characters" time="0.020143575">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; accepts the boundary values for price and seats" time="0.016357952">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects negative price" time="0.009932362">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects price above 10,000,000 cents" time="0.018931879">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects negative seats" time="0.02115839">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects seats above 100,000" time="0.017881173">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects blank name" time="0.020872964">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects blank venue" time="0.01917651">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; rejects a category outside the allowed list" time="0.019069979">
+        </testcase>
+        <testcase classname="tests/integration/db/events.constraints.test.ts" name="events table constraints &gt; allows every category from the design" time="0.019241534">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/db/prisma-errors.test.ts" timestamp="2026-12-13T10:55:20.600Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="0.208221851">
+        <testcase classname="tests/integration/db/prisma-errors.test.ts" name="Prisma error classifiers &gt; recognises a foreign key violation when deleting an event that has bookings" time="0.181468971">
+        </testcase>
+        <testcase classname="tests/integration/db/prisma-errors.test.ts" name="Prisma error classifiers &gt; does not mistake other errors for a foreign key violation" time="0.022354759">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/db/users.constraints.test.ts" timestamp="2026-12-13T10:55:20.601Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.103504732">
+        <testcase classname="tests/integration/db/users.constraints.test.ts" name="users table constraints &gt; stores a user with a generated id, default role user and a created_at time" time="0.04359541">
+        </testcase>
+        <testcase classname="tests/integration/db/users.constraints.test.ts" name="users table constraints &gt; rejects a second user with the same email" time="0.011186513">
+        </testcase>
+        <testcase classname="tests/integration/db/users.constraints.test.ts" name="users table constraints &gt; rejects an email that is not stored lowercased and trimmed" time="0.027431803">
+        </testcase>
+        <testcase classname="tests/integration/db/users.constraints.test.ts" name="users table constraints &gt; rejects a role outside user and admin" time="0.017244541">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/docs/docs.test.ts" timestamp="2026-12-13T10:55:20.602Z" hostname="vm" tests="13" failures="0" errors="0" skipped="0" time="0.120721743">
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; serves Swagger UI at /api/docs/ without a token" time="0.047544015">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; redirects /api/docs to /api/docs/ so the page assets resolve" time="0.007112606">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; points Swagger UI at our own spec, not a remote one" time="0.004995759">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; serves the raw OpenAPI document at /api/docs/openapi.yaml without a token" time="0.004684661">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; keeps the security headers on the docs pages" time="0.011050693">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; does not loosen the CSP for Swagger UI: no inline or eval scripts" time="0.004096852">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; leaves the CSP of ordinary API routes unchanged" time="0.011766522">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is true (the default) &gt; still requires a token on the real endpoints" time="0.007733047">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is false &gt; answers /api/docs with the standard 404" time="0.004075447">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is false &gt; answers /api/docs/ with the standard 404" time="0.003593171">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is false &gt; answers /api/docs/openapi.yaml with the standard 404" time="0.003546629">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is false &gt; answers /api/docs/swagger-ui-init.js with the standard 404" time="0.00343532">
+        </testcase>
+        <testcase classname="tests/integration/docs/docs.test.ts" name="API docs when DOCS_ENABLED is false &gt; keeps the rest of the API working" time="0.003644995">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/docs/openapi-conformance.test.ts" timestamp="2026-12-13T10:55:20.605Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.849362646">
+        <testcase classname="tests/integration/docs/openapi-conformance.test.ts" name="real responses match openapi.yaml &gt; health" time="0.09248093">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi-conformance.test.ts" name="real responses match openapi.yaml &gt; register and login, with their errors" time="0.268986291">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi-conformance.test.ts" name="real responses match openapi.yaml &gt; the whole event and booking lifecycle, with its errors" time="0.302334228">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi-conformance.test.ts" name="real responses match openapi.yaml &gt; booking and adding seats on an event that has started" time="0.018558762">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/docs/openapi.test.ts" timestamp="2026-12-13T10:55:20.606Z" hostname="vm" tests="112" failures="0" errors="0" skipped="0" time="0.631707849">
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="openapi.yaml is a valid OpenAPI 3 document &gt; passes swagger-parser validation" time="0.211631861">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="openapi.yaml is a valid OpenAPI 3 document &gt; is OpenAPI 3.1 with a title, version and bearer-token scheme" time="0.001506818">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="route parity between openapi.yaml and Express &gt; documents every route Express serves" time="0.000287516">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="route parity between openapi.yaml and Express &gt; documents no route that Express does not serve" time="0.000130479">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="route parity between openapi.yaml and Express &gt; covers exactly the 12 API endpoints" time="0.000963722">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="error codes &gt; finds the codes in source (guards the scan itself)" time="0.000306692">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="error codes &gt; documents every error code the backend uses" time="0.000135991">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="error codes &gt; documents no error code the backend never sends" time="0.000101517">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/health has an id, summary, tag and description" time="0.000482741">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/register has an id, summary, tag and description" time="0.000213416">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/login has an id, summary, tag and description" time="0.00014588">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events has an id, summary, tag and description" time="0.000262445">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events has an id, summary, tag and description" time="0.000134068">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events/search has an id, summary, tag and description" time="0.000142362">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} has an id, summary, tag and description" time="0.000134284">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; DELETE /api/events/{id} has an id, summary, tag and description" time="0.000127818">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats has an id, summary, tag and description" time="0.000121689">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/book has an id, summary, tag and description" time="0.000119226">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/bookings/me has an id, summary, tag and description" time="0.000153796">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/bookings/{id}/cancel has an id, summary, tag and description" time="0.000123271">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/health documents its success response with a schema" time="0.000211367">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/register documents its success response with a schema" time="0.00012118">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/login documents its success response with a schema" time="0.00011738">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events documents its success response with a schema" time="0.000112418">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events documents its success response with a schema" time="0.000128436">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events/search documents its success response with a schema" time="0.000141657">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} documents its success response with a schema" time="0.000110896">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; DELETE /api/events/{id} documents its success response with a schema" time="0.000143627">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats documents its success response with a schema" time="0.000108607">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/book documents its success response with a schema" time="0.000118111">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/bookings/me documents its success response with a schema" time="0.000146577">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/bookings/{id}/cancel documents its success response with a schema" time="0.000111032">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/health uses the standard error body for every error response" time="0.000201201">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/register uses the standard error body for every error response" time="0.000127572">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/login uses the standard error body for every error response" time="0.000118168">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events uses the standard error body for every error response" time="0.000100794">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events uses the standard error body for every error response" time="0.00012124">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events/search uses the standard error body for every error response" time="0.000100188">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} uses the standard error body for every error response" time="0.000129052">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; DELETE /api/events/{id} uses the standard error body for every error response" time="0.00011137">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats uses the standard error body for every error response" time="0.000169572">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/book uses the standard error body for every error response" time="0.000127562">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/bookings/me uses the standard error body for every error response" time="0.000078177">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/bookings/{id}/cancel uses the standard error body for every error response" time="0.00011031">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/health documents 500 INTERNAL_ERROR" time="0.000473202">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/register documents 500 INTERNAL_ERROR" time="0.00015436">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/login documents 500 INTERNAL_ERROR" time="0.000091232">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events documents 500 INTERNAL_ERROR" time="0.000089905">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events documents 500 INTERNAL_ERROR" time="0.00008471">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events/search documents 500 INTERNAL_ERROR" time="0.000084503">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} documents 500 INTERNAL_ERROR" time="0.000084969">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; DELETE /api/events/{id} documents 500 INTERNAL_ERROR" time="0.000114816">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats documents 500 INTERNAL_ERROR" time="0.000083274">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/book documents 500 INTERNAL_ERROR" time="0.000104616">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/bookings/me documents 500 INTERNAL_ERROR" time="0.000109083">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/bookings/{id}/cancel documents 500 INTERNAL_ERROR" time="0.000084944">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events documents 401 because it needs a token" time="0.000113401">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events documents 401 because it needs a token" time="0.00008018">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/events/search documents 401 because it needs a token" time="0.00007692">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} documents 401 because it needs a token" time="0.000077431">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; DELETE /api/events/{id} documents 401 because it needs a token" time="0.00008278">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats documents 401 because it needs a token" time="0.000092771">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/book documents 401 because it needs a token" time="0.000107977">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; GET /api/bookings/me documents 401 because it needs a token" time="0.000120354">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/bookings/{id}/cancel documents 401 because it needs a token" time="0.000140119">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events documents 403 because it is admin-only" time="0.000125788">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} documents 403 because it is admin-only" time="0.000081722">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; DELETE /api/events/{id} documents 403 because it is admin-only" time="0.000083626">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats documents 403 because it is admin-only" time="0.000079188">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} documents 400 for a malformed id and 404 for an unknown one" time="0.000131149">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; DELETE /api/events/{id} documents 400 for a malformed id and 404 for an unknown one" time="0.000081681">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats documents 400 for a malformed id and 404 for an unknown one" time="0.00008216">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/book documents 400 for a malformed id and 404 for an unknown one" time="0.000078632">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/bookings/{id}/cancel documents 400 for a malformed id and 404 for an unknown one" time="0.000075489">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/register documents 400, 413 and 415 because it takes a JSON body" time="0.000142773">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/login documents 400, 413 and 415 because it takes a JSON body" time="0.000123837">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events documents 400, 413 and 415 because it takes a JSON body" time="0.000090368">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; PUT /api/events/{id} documents 400, 413 and 415 because it takes a JSON body" time="0.000087638">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/add-seats documents 400, 413 and 415 because it takes a JSON body" time="0.00009006">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/events/{id}/book documents 400, 413 and 415 because it takes a JSON body" time="0.000090297">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/register documents 429 because /api/auth is rate limited" time="0.000114615">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="every operation is fully described &gt; POST /api/auth/login documents 429 because /api/auth is rate limited" time="0.00008529">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented limits match the code &gt; states the JSON body limit in the 413 response" time="0.000314018">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented limits match the code &gt; documents the password and name limits for sign-up" time="0.000287289">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented limits match the code &gt; documents the event field limits" time="0.000580107">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented limits match the code &gt; documents the ticket and add-seats range" time="0.000173494">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented limits match the code &gt; documents the search filter limits" time="0.000266901">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; GET /api/health answers 401 without a token exactly when documented" time="0.027447292">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/auth/register answers 401 without a token exactly when documented" time="0.010320139">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/auth/login answers 401 without a token exactly when documented" time="0.00384773">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; GET /api/events answers 401 without a token exactly when documented" time="0.00302917">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events answers 401 without a token exactly when documented" time="0.002695681">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; GET /api/events/search answers 401 without a token exactly when documented" time="0.002440313">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; PUT /api/events/{id} answers 401 without a token exactly when documented" time="0.002547713">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; DELETE /api/events/{id} answers 401 without a token exactly when documented" time="0.00271007">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events/{id}/add-seats answers 401 without a token exactly when documented" time="0.002897811">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events/{id}/book answers 401 without a token exactly when documented" time="0.002747631">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; GET /api/bookings/me answers 401 without a token exactly when documented" time="0.002294218">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/bookings/{id}/cancel answers 401 without a token exactly when documented" time="0.002573927">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; GET /api/events answers 403 to a normal user exactly when documented as admin-only" time="0.152247201">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events answers 403 to a normal user exactly when documented as admin-only" time="0.004691756">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; GET /api/events/search answers 403 to a normal user exactly when documented as admin-only" time="0.00749332">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; PUT /api/events/{id} answers 403 to a normal user exactly when documented as admin-only" time="0.00369184">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; DELETE /api/events/{id} answers 403 to a normal user exactly when documented as admin-only" time="0.003374308">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events/{id}/add-seats answers 403 to a normal user exactly when documented as admin-only" time="0.005878243">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events/{id}/book answers 403 to a normal user exactly when documented as admin-only" time="0.004177625">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; GET /api/bookings/me answers 403 to a normal user exactly when documented as admin-only" time="0.014788015">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/bookings/{id}/cancel answers 403 to a normal user exactly when documented as admin-only" time="0.014215011">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events lets an admin past the role check" time="0.004668777">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; PUT /api/events/{id} lets an admin past the role check" time="0.003985453">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; DELETE /api/events/{id} lets an admin past the role check" time="0.00628729">
+        </testcase>
+        <testcase classname="tests/integration/docs/openapi.test.ts" name="documented authentication and roles match real behaviour &gt; POST /api/events/{id}/add-seats lets an admin past the role check" time="0.003259251">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/add-seats.test.ts" timestamp="2026-12-13T10:55:20.623Z" hostname="vm" tests="26" failures="0" errors="0" skipped="0" time="0.612720844">
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; lets an admin add seats: 200 with the updated event" time="0.213972582">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; makes a sold-out event bookable again" time="0.01991659">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; the 100,000 seat limit (approved decision 1) &gt; allows reaching the limit exactly" time="0.018949517">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; the 100,000 seat limit (approved decision 1) &gt; returns 409 SEAT_LIMIT_EXCEEDED with the room left, and changes nothing" time="0.034824853">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; the 100,000 seat limit (approved decision 1) &gt; uses the singular for one seat of room" time="0.015642521">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; the 100,000 seat limit (approved decision 1) &gt; says so when the event is already at the limit" time="0.016118069">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; the 100,000 seat limit (approved decision 1) &gt; never exceeds the limit when two admins add seats at the same time" time="0.028547651">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; an event that has started (approved decision 2) &gt; returns 409 EVENT_STARTED when it started a day ago, and changes nothing" time="0.018259445">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; an event that has started (approved decision 2) &gt; returns 409 EVENT_STARTED when it starts exactly now, and changes nothing" time="0.018274047">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; an event that has started (approved decision 2) &gt; still adds seats to an event starting one millisecond from now" time="0.016909346">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; an event that has started (approved decision 2) &gt; reports EVENT_STARTED before SEAT_LIMIT_EXCEEDED when both apply" time="0.016088497">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 on seats for a numeric string, and changes nothing" time="0.014882095">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 on seats for a decimal, and changes nothing" time="0.014791045">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 on seats for zero, and changes nothing" time="0.014391489">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 on seats for a negative number, and changes nothing" time="0.015656977">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 on seats for null, and changes nothing" time="0.012090289">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 on seats for a missing field, and changes nothing" time="0.011125198">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 on seats for more than 100,000, and changes nothing" time="0.012510664">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 for an unknown field, naming it" time="0.01186975">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 400 VALIDATION_ERROR for a malformed id" time="0.014083217">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; validation &gt; returns 404 NOT_FOUND for a well-formed id that does not exist" time="0.013519862">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; authorization &gt; returns 401 without a token, and changes nothing" time="0.011042582">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; authorization &gt; returns 401 for a malformed token, and changes nothing" time="0.011106009">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; authorization &gt; returns 401 for an expired admin token, and changes nothing" time="0.011189459">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; authorization &gt; returns 401 for an admin token signed with another secret, and changes nothing" time="0.010837811">
+        </testcase>
+        <testcase classname="tests/integration/events/add-seats.test.ts" name="POST /api/events/:id/add-seats (API-09) &gt; authorization &gt; returns 403 for a valid normal-user token, and changes nothing" time="0.010788444">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/create-event-validation.test.ts" timestamp="2026-12-13T10:55:20.627Z" hostname="vm" tests="37" failures="0" errors="0" skipped="0" time="0.699374653">
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when code is missing, and stores nothing" time="0.079286361">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when code is too short (2), and stores nothing" time="0.01491858">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when code is too long (33), and stores nothing" time="0.014884802">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when code is containing a space, and stores nothing" time="0.012069422">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when code is containing an underscore, and stores nothing" time="0.015376004">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when code is blank, and stores nothing" time="0.011635333">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when name is missing, and stores nothing" time="0.01259737">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when name is blank, and stores nothing" time="0.012736365">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when name is longer than 150 characters, and stores nothing" time="0.013069629">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when venue is missing, and stores nothing" time="0.012036865">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when venue is blank, and stores nothing" time="0.012988004">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when venue is longer than 150 characters, and stores nothing" time="0.012866951">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when category is missing, and stores nothing" time="0.013715953">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when category is not a supported category, and stores nothing" time="0.013021501">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when startsAt is missing, and stores nothing" time="0.013462101">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when startsAt is not a date, and stores nothing" time="0.013034859">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when startsAt is a date without a time, and stores nothing" time="0.012322147">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when startsAt is in the past, and stores nothing" time="0.014280832">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when priceCents is missing, and stores nothing" time="0.011586081">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when priceCents is negative, and stores nothing" time="0.010790582">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when priceCents is above 10,000,000, and stores nothing" time="0.012497775">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when priceCents is a fraction, and stores nothing" time="0.011204435">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when priceCents is a string, and stores nothing" time="0.009706443">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when seatsAvailable is missing, and stores nothing" time="0.013177935">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when seatsAvailable is negative, and stores nothing" time="0.011380839">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when seatsAvailable is above 100,000, and stores nothing" time="0.010472718">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 when seatsAvailable is a fraction, and stores nothing" time="0.011941779">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; returns 400 for a start time that has just passed" time="0.013943752">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; rejects unknown fields such as isSoldOut, naming each one" time="0.011457459">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; accepts every boundary value the database allows" time="0.143432553">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; accepts the category concert" time="0.011308181">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; accepts the category conference" time="0.012582604">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; accepts the category sports" time="0.012183862">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; accepts the category theatre" time="0.011618497">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; accepts the category other" time="0.012703225">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; duplicate codes (BR-01) &gt; returns 409 EVENT_CODE_TAKEN when the code is already used" time="0.027128935">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event-validation.test.ts" name="POST /api/events validation (EVT-01, BR-01) &gt; duplicate codes (BR-01) &gt; treats codes that differ only in case as the same code" time="0.024236098">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/create-event.test.ts" timestamp="2026-12-13T10:55:20.633Z" hostname="vm" tests="8" failures="0" errors="0" skipped="0" time="0.27568076">
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; lets an admin create an event: 201 with the stored event" time="0.176835414">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; uppercases the code and trims the name and venue" time="0.014813854">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; accepts zero seats and a free event, and reports it as sold out" time="0.015978253">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; authorization &gt; returns 401 without a token, and changes nothing" time="0.011873899">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; authorization &gt; returns 401 for a malformed token, and changes nothing" time="0.014220085">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; authorization &gt; returns 401 for an expired admin token, and changes nothing" time="0.011578897">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; authorization &gt; returns 401 for an admin token signed with another secret, and changes nothing" time="0.012734149">
+        </testcase>
+        <testcase classname="tests/integration/events/create-event.test.ts" name="POST /api/events (API-03, EVT-01) &gt; authorization &gt; returns 403 for a valid normal-user token, and changes nothing" time="0.011952593">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/delete-event.test.ts" timestamp="2026-12-13T10:55:20.634Z" hostname="vm" tests="11" failures="0" errors="0" skipped="0" time="0.634364206">
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; lets an admin delete an event with no bookings: 204 and no body" time="0.173285109">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; returns 404 NOT_FOUND for a well-formed id that does not exist" time="0.018611137">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; returns 400 VALIDATION_ERROR for a malformed id" time="0.013680476">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; returns 409 EVENT_HAS_BOOKINGS when a confirmed booking exists, and keeps both" time="0.018622026">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; returns 409 EVENT_HAS_BOOKINGS when the only booking is cancelled" time="0.016425213">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; returns 409, not 500, when a booking commits while the delete is in progress" time="0.318675775">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; authorization &gt; returns 401 without a token, and changes nothing" time="0.014237284">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; authorization &gt; returns 401 for a malformed token, and changes nothing" time="0.013085417">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; authorization &gt; returns 401 for an expired admin token, and changes nothing" time="0.014077083">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; authorization &gt; returns 401 for an admin token signed with another secret, and changes nothing" time="0.014026226">
+        </testcase>
+        <testcase classname="tests/integration/events/delete-event.test.ts" name="DELETE /api/events/:id (API-07, Q3) &gt; authorization &gt; returns 403 for a valid normal-user token, and changes nothing" time="0.014154579">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/list-events.test.ts" timestamp="2026-12-13T10:55:20.636Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="0.279560992">
+        <testcase classname="tests/integration/events/list-events.test.ts" name="GET /api/events (API-04) &gt; returns only events that start strictly after now, soonest first" time="0.174739552">
+        </testcase>
+        <testcase classname="tests/integration/events/list-events.test.ts" name="GET /api/events (API-04) &gt; returns each event in the standard shape, with hasStarted false" time="0.019356182">
+        </testcase>
+        <testcase classname="tests/integration/events/list-events.test.ts" name="GET /api/events (API-04) &gt; keeps sold-out upcoming events in the list, marked isSoldOut" time="0.017713863">
+        </testcase>
+        <testcase classname="tests/integration/events/list-events.test.ts" name="GET /api/events (API-04) &gt; returns an empty list when nothing is upcoming" time="0.017364155">
+        </testcase>
+        <testcase classname="tests/integration/events/list-events.test.ts" name="GET /api/events (API-04) &gt; authentication (Q1: login required, any role) &gt; lets an admin list events too" time="0.01662686">
+        </testcase>
+        <testcase classname="tests/integration/events/list-events.test.ts" name="GET /api/events (API-04) &gt; authentication (Q1: login required, any role) &gt; returns 401 UNAUTHENTICATED with no token" time="0.016165146">
+        </testcase>
+        <testcase classname="tests/integration/events/list-events.test.ts" name="GET /api/events (API-04) &gt; authentication (Q1: login required, any role) &gt; returns 401 UNAUTHENTICATED with a malformed token" time="0.012104115">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/search-events.test.ts" timestamp="2026-12-13T10:55:20.637Z" hostname="vm" tests="16" failures="0" errors="0" skipped="0" time="0.282163441">
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; with no filters, returns every upcoming event, soonest first" time="0.132077372">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; each filter on its own &gt; q matches part of the name, ignoring case" time="0.013103941">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; each filter on its own &gt; venue matches part of the venue, ignoring case" time="0.004830386">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; each filter on its own &gt; category matches exactly" time="0.005600288">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; each filter on its own &gt; from and to include events exactly on either end" time="0.012712244">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; each filter on its own &gt; minPrice and maxPrice include events exactly on either end" time="0.012729221">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; combined filters (AND) &gt; returns only events matching every filter" time="0.009118461">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; combined filters (AND) &gt; returns an empty list when filters exclude everything" time="0.004133524">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; upcoming only (Q5) &gt; never returns past events, even when every filter matches them" time="0.007413033">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; % and _ are literal characters, not wildcards &gt; treats % in q literally" time="0.007130644">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; % and _ are literal characters, not wildcards &gt; treats _ in venue literally" time="0.00805457">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; ignores filters sent with empty values" time="0.005008356">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; returns each event in the standard shape" time="0.004867902">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; authentication (Q1: login required, any role) &gt; lets an admin search too" time="0.005952085">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; authentication (Q1: login required, any role) &gt; returns 401 UNAUTHENTICATED with no token" time="0.0024662">
+        </testcase>
+        <testcase classname="tests/integration/events/search-events.test.ts" name="GET /api/events/search (API-05) &gt; authentication (Q1: login required, any role) &gt; returns 401 UNAUTHENTICATED with a malformed token" time="0.002082027">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/search-validation.test.ts" timestamp="2026-12-13T10:55:20.640Z" hostname="vm" tests="20" failures="0" errors="0" skipped="0" time="0.212790706">
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects from=yesterday (not an ISO 8601 date-time)" time="0.034527826">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects from=2099-13-01T00:00:00Z (not an ISO 8601 date-time)" time="0.004699961">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects from=2099-02-01 (not an ISO 8601 date-time)" time="0.002621761">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects to=not-a-date (not an ISO 8601 date-time)" time="0.002593955">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects minPrice=-1 (prices are whole cents from 0 to 10,000,000)" time="0.002659317">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects minPrice=1.5 (prices are whole cents from 0 to 10,000,000)" time="0.002437568">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects minPrice=abc (prices are whole cents from 0 to 10,000,000)" time="0.003002233">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects minPrice=10000001 (prices are whole cents from 0 to 10,000,000)" time="0.003228979">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects maxPrice=-100 (prices are whole cents from 0 to 10,000,000)" time="0.002565766">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects maxPrice=2.25 (prices are whole cents from 0 to 10,000,000)" time="0.002412127">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects maxPrice=1e3 (prices are whole cents from 0 to 10,000,000)" time="0.002190944">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects an unknown category" time="0.002842386">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects a date range whose from is after to" time="0.002847807">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects a price range whose minPrice is above maxPrice" time="0.00231769">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; accepts ranges whose two ends are equal" time="0.113658905">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects the unknown query parameter in colour=red" time="0.003355234">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects the unknown query parameter in page=2" time="0.002772846">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects the unknown query parameter in sort=price" time="0.002626681">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects a filter given twice" time="0.002846863">
+        </testcase>
+        <testcase classname="tests/integration/events/search-validation.test.ts" name="GET /api/events/search validation &gt; rejects a q or venue longer than 150 characters" time="0.005434696">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/update-event-rules.test.ts" timestamp="2026-12-13T10:55:20.643Z" hostname="vm" tests="21" failures="0" errors="0" skipped="0" time="0.464782688">
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; seats cannot be changed with PUT &gt; returns 400 when seatsAvailable (10) is sent, pointing to add-seats" time="0.066344302">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; seats cannot be changed with PUT &gt; returns 400 when seatsAvailable (0) is sent, pointing to add-seats" time="0.01413508">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; seats cannot be changed with PUT &gt; returns 400 when seatsAvailable (500) is sent, pointing to add-seats" time="0.014540266">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; start time &gt; returns 400 when moved into the past, and changes nothing" time="0.015825336">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; start time &gt; can be rescheduled to a future time while it has bookings" time="0.127696431">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; start time &gt; cannot be moved into the past even when it has bookings" time="0.013516069">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; duplicate codes (BR-01) &gt; returns 409 EVENT_CODE_TAKEN for another event&apos;s code, and changes nothing" time="0.022308595">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; duplicate codes (BR-01) &gt; treats a code that differs only in case as taken" time="0.021858215">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 for an invalid code" time="0.010775302">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 for an invalid name" time="0.009852387">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 for an invalid venue" time="0.010930066">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 for an invalid category" time="0.01331999">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 for an invalid priceCents" time="0.013869914">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 for an invalid priceCents" time="0.013340314">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 when code is missing (PUT replaces every editable field)" time="0.012424785">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 when name is missing (PUT replaces every editable field)" time="0.012656792">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 when venue is missing (PUT replaces every editable field)" time="0.012758525">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 when category is missing (PUT replaces every editable field)" time="0.012494876">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 when startsAt is missing (PUT replaces every editable field)" time="0.011264089">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; returns 400 when priceCents is missing (PUT replaces every editable field)" time="0.011472667">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event-rules.test.ts" name="PUT /api/events/:id rules (API-06, BR-01, Q4) &gt; validation (same rules as create) &gt; rejects unknown fields such as id" time="0.013431123">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/events/update-event.test.ts" timestamp="2026-12-13T10:55:20.647Z" hostname="vm" tests="9" failures="0" errors="0" skipped="0" time="0.317431081">
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; lets an admin update every editable field: 200 with the updated event" time="0.1906589">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; allows an event to keep its own code" time="0.01709581">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; returns 404 NOT_FOUND for a well-formed id that does not exist" time="0.019488539">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; returns 400 VALIDATION_ERROR for a malformed id" time="0.013235933">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; authorization &gt; returns 401 without a token, and changes nothing" time="0.013422521">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; authorization &gt; returns 401 for a malformed token, and changes nothing" time="0.014896839">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; authorization &gt; returns 401 for an expired admin token, and changes nothing" time="0.01608902">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; authorization &gt; returns 401 for an admin token signed with another secret, and changes nothing" time="0.013550277">
+        </testcase>
+        <testcase classname="tests/integration/events/update-event.test.ts" name="PUT /api/events/:id (API-06) &gt; authorization &gt; returns 403 for a valid normal-user token, and changes nothing" time="0.014012644">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/health.test.ts" timestamp="2026-12-13T10:55:20.649Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="0.045331271">
+        <testcase classname="tests/integration/health.test.ts" name="GET /api/health &gt; responds 200 with status ok" time="0.043249659">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/malformed-json.test.ts" timestamp="2026-12-13T10:55:20.649Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="0.068862134">
+        <testcase classname="tests/integration/malformed-json.test.ts" name="malformed JSON bodies &gt; are rejected with 400 VALIDATION_ERROR" time="0.064757947">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/not-found.test.ts" timestamp="2026-12-13T10:55:20.650Z" hostname="vm" tests="1" failures="0" errors="0" skipped="0" time="0.042213425">
+        <testcase classname="tests/integration/not-found.test.ts" name="unknown routes &gt; respond 404 with the standard error shape" time="0.040162615">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/rate-limit.test.ts" timestamp="2026-12-13T10:55:20.650Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.940648714">
+        <testcase classname="tests/integration/rate-limit.test.ts" name="auth rate limiting &gt; allows exactly the configured number of requests, then answers 429 in the standard error shape" time="0.21809624">
+        </testcase>
+        <testcase classname="tests/integration/rate-limit.test.ts" name="auth rate limiting &gt; counts login and register requests against the same limit" time="0.010841831">
+        </testcase>
+        <testcase classname="tests/integration/rate-limit.test.ts" name="auth rate limiting &gt; lets requests through again once the window has passed" time="0.6795772">
+        </testcase>
+        <testcase classname="tests/integration/rate-limit.test.ts" name="auth rate limiting &gt; does not limit routes outside /api/auth" time="0.029383036">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/security-headers.test.ts" timestamp="2026-12-13T10:55:20.651Z" hostname="vm" tests="7" failures="0" errors="0" skipped="0" time="0.076476204">
+        <testcase classname="tests/integration/security-headers.test.ts" name="security headers (helmet) &gt; does not reveal the framework through X-Powered-By" time="0.046912961">
+        </testcase>
+        <testcase classname="tests/integration/security-headers.test.ts" name="security headers (helmet) &gt; sets baseline security headers" time="0.006662266">
+        </testcase>
+        <testcase classname="tests/integration/security-headers.test.ts" name="CORS &gt; allows the configured frontend origin on a simple request" time="0.004452126">
+        </testcase>
+        <testcase classname="tests/integration/security-headers.test.ts" name="CORS &gt; answers a preflight from the configured origin with the allowed methods and headers" time="0.004345447">
+        </testcase>
+        <testcase classname="tests/integration/security-headers.test.ts" name="CORS &gt; gives no Access-Control-Allow-Origin to a different origin" time="0.003987205">
+        </testcase>
+        <testcase classname="tests/integration/security-headers.test.ts" name="CORS &gt; does not approve a preflight from a different origin" time="0.00360522">
+        </testcase>
+        <testcase classname="tests/integration/security-headers.test.ts" name="CORS &gt; still serves non-browser callers with no Origin header (CORS is not a firewall)" time="0.003807181">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/seed/admin-seed.test.ts" timestamp="2026-12-13T10:55:20.652Z" hostname="vm" tests="4" failures="0" errors="0" skipped="0" time="0.290023983">
+        <testcase classname="tests/integration/seed/admin-seed.test.ts" name="seedAdmin &gt; creates an admin whose password is stored as a bcrypt hash" time="0.184167827">
+        </testcase>
+        <testcase classname="tests/integration/seed/admin-seed.test.ts" name="seedAdmin &gt; is safe to run again: no duplicate, and the existing account is left unchanged" time="0.02355022">
+        </testcase>
+        <testcase classname="tests/integration/seed/admin-seed.test.ts" name="seedAdmin &gt; refuses to promote an existing normal user with the same email" time="0.055719977">
+        </testcase>
+        <testcase classname="tests/integration/seed/admin-seed.test.ts" name="seedAdmin &gt; creates an account that can log in and receives an admin token" time="0.022369257">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/seed/demo-seed.test.ts" timestamp="2026-12-13T10:55:20.653Z" hostname="vm" tests="5" failures="0" errors="0" skipped="0" time="0.883895678">
+        <testcase classname="tests/integration/seed/demo-seed.test.ts" name="seedDemoEvents &gt; creates the six demo events in the future" time="0.181979164">
+        </testcase>
+        <testcase classname="tests/integration/seed/demo-seed.test.ts" name="seedDemoEvents &gt; is safe to run again and leaves events people have booked or changed alone" time="0.022678028">
+        </testcase>
+        <testcase classname="tests/integration/seed/demo-seed.test.ts" name="seedDemoEvents &gt; does not touch other events or bookings" time="0.025681798">
+        </testcase>
+        <testcase classname="tests/integration/seed/demo-seed.test.ts" name="demo seed script (npm run db:seed:demo) &gt; adds the demo events to the database it is given" time="0.412143775">
+        </testcase>
+        <testcase classname="tests/integration/seed/demo-seed.test.ts" name="demo seed script (npm run db:seed:demo) &gt; refuses the test database with exit code 1 and changes nothing" time="0.226997615">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/seed/seed-script.test.ts" timestamp="2026-12-13T10:55:20.654Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="1.375929354">
+        <testcase classname="tests/integration/seed/seed-script.test.ts" name="seed script (npm run db:seed) &gt; creates the admin, then reports it already exists on a second run" time="0.998620728">
+        </testcase>
+        <testcase classname="tests/integration/seed/seed-script.test.ts" name="seed script (npm run db:seed) &gt; exits with code 1 for a weak password without printing it" time="0.331635104">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/server-startup.test.ts" timestamp="2026-12-13T10:55:20.654Z" hostname="vm" tests="2" failures="0" errors="0" skipped="0" time="0.97325692">
+        <testcase classname="tests/integration/server-startup.test.ts" name="server startup &gt; exits with code 1 when JWT_SECRET is empty" time="0.49535153">
+        </testcase>
+        <testcase classname="tests/integration/server-startup.test.ts" name="server startup &gt; exits with code 1 when JWT_SECRET is too short" time="0.475266807">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth/auth.service.test.ts" timestamp="2026-12-13T10:55:20.655Z" hostname="vm" tests="3" failures="0" errors="0" skipped="0" time="0.008325281">
+        <testcase classname="tests/unit/auth/auth.service.test.ts" name="AuthService.login timing safeguard &gt; still runs a bcrypt comparison when the email is unknown" time="0.005432911">
+        </testcase>
+        <testcase classname="tests/unit/auth/auth.service.test.ts" name="AuthService.login timing safeguard &gt; compares against one dummy hash, created once and reused" time="0.000747889">
+        </testcase>
+        <testcase classname="tests/unit/auth/auth.service.test.ts" name="AuthService.login timing safeguard &gt; compares against the real hash for a known email" time="0.000348047">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config/env.test.ts" timestamp="2026-12-13T10:55:20.655Z" hostname="vm" tests="17" failures="0" errors="0" skipped="0" time="0.015837938">
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; returns typed config with defaults for optional values" time="0.006788284">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; reads DOCS_ENABLED=false" time="0.000509103">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; reads DOCS_ENABLED=true" time="0.000199436">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects DOCS_ENABLED=yes (only true or false)" time="0.00171074">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects DOCS_ENABLED=0 (only true or false)" time="0.000458953">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects DOCS_ENABLED=FALSE  (only true or false)" time="0.00019727">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects DOCS_ENABLED=off (only true or false)" time="0.000187781">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; reads the auth rate limit when it is set" time="0.000402322">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects AUTH_RATE_LIMIT_MAX=0" time="0.000763707">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects AUTH_RATE_LIMIT_MAX=abc" time="0.000435244">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects AUTH_RATE_LIMIT_WINDOW_MS=0" time="0.000244133">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; reads optional values when they are set" time="0.00022804">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects a JWT_SECRET that is missing" time="0.000476123">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects a JWT_SECRET that is empty" time="0.000328529">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects a JWT_SECRET that is shorter than 32 characters" time="0.000188573">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects a JWT_SECRET that is the .env.example placeholder" time="0.000404218">
+        </testcase>
+        <testcase classname="tests/unit/config/env.test.ts" name="loadConfig &gt; rejects a missing DATABASE_URL" time="0.000267743">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/error-handler.test.ts" timestamp="2026-12-13T10:55:20.658Z" hostname="vm" tests="3" failures="0" errors="0" skipped="0" time="0.040965433">
+        <testcase classname="tests/unit/error-handler.test.ts" name="errorHandler &gt; maps an AppError to its status and the standard error shape" time="0.031040661">
+        </testcase>
+        <testcase classname="tests/unit/error-handler.test.ts" name="errorHandler &gt; includes field details when the AppError has them" time="0.00346025">
+        </testcase>
+        <testcase classname="tests/unit/error-handler.test.ts" name="errorHandler &gt; hides unexpected errors behind a generic 500 with no stack trace" time="0.004500145">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/lib/tokens.test.ts" timestamp="2026-12-13T10:55:20.659Z" hostname="vm" tests="13" failures="0" errors="0" skipped="0" time="0.023427506">
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; returns the user id and role from a token it signed" time="0.012767289">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects an expired token" time="0.001480576">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects a token signed with a different secret" time="0.001144773">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects a token whose payload was edited to claim admin" time="0.000827932">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects an unsigned token with alg &quot;none&quot;" time="0.00043866">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects a token signed with another algorithm, even with the right secret" time="0.000581556">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects a correctly signed token with missing sub" time="0.001281148">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects a correctly signed token with sub that is not a UUID" time="0.000835211">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects a correctly signed token with missing role" time="0.000838727">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects a correctly signed token with unknown role" time="0.000651018">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects malformed input &quot;not-a-jwt&quot;" time="0.000253024">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects malformed input &quot;&quot;" time="0.000134664">
+        </testcase>
+        <testcase classname="tests/unit/lib/tokens.test.ts" name="TokenService.verify &gt; rejects malformed input &quot;a.b.c&quot;" time="0.000189109">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/middleware/auth.test.ts" timestamp="2026-12-13T10:55:20.661Z" hostname="vm" tests="13" failures="0" errors="0" skipped="0" time="0.077299471">
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; lets a valid Bearer token through and exposes req.user" time="0.043981922">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; accepts the Bearer scheme in any letter case" time="0.004467866">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; returns 401 UNAUTHENTICATED with no Authorization header" time="0.002624292">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; returns 401 for a non-Bearer scheme" time="0.001968803">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; returns 401 for Bearer with no token" time="0.001782156">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; returns 401 for Bearer with only spaces" time="0.001817581">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; returns 401 for an invalid token" time="0.002255364">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate &gt; returns 401 for an expired token" time="0.002716525">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="requireRole(&quot;admin&quot;) &gt; lets an admin through" time="0.002477655">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="requireRole(&quot;admin&quot;) &gt; returns 403 FORBIDDEN for a valid token without the admin role" time="0.002452055">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="requireRole(&quot;admin&quot;) &gt; returns 401, not 403, when the token is missing or invalid on an admin route" time="0.003248292">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="requireRole(&quot;admin&quot;) &gt; returns 401 if it ever runs without authenticate before it" time="0.001585718">
+        </testcase>
+        <testcase classname="tests/unit/middleware/auth.test.ts" name="authenticate when the token service fails unexpectedly &gt; passes the error on as a 500 instead of calling it a bad token" time="0.003436407">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/seed/demo-seed.test.ts" timestamp="2026-12-13T10:55:20.665Z" hostname="vm" tests="6" failures="0" errors="0" skipped="0" time="0.012643329">
+        <testcase classname="tests/unit/seed/demo-seed.test.ts" name="demo events &gt; has six events covering every category, a free one, and one nearly sold out" time="0.003844979">
+        </testcase>
+        <testcase classname="tests/unit/seed/demo-seed.test.ts" name="demo events &gt; passes the same validation as POST /api/events" time="0.004434828">
+        </testcase>
+        <testcase classname="tests/unit/seed/demo-seed.test.ts" name="demo events &gt; starts each event that many days after the run, at its UTC time" time="0.00032645">
+        </testcase>
+        <testcase classname="tests/unit/seed/demo-seed.test.ts" name="where the demo seed may write &gt; returns the database URL for the development database" time="0.000204015">
+        </testcase>
+        <testcase classname="tests/unit/seed/demo-seed.test.ts" name="where the demo seed may write &gt; requires DATABASE_URL" time="0.000873728">
+        </testcase>
+        <testcase classname="tests/unit/seed/demo-seed.test.ts" name="where the demo seed may write &gt; refuses the test database, so demo data never mixes with test data" time="0.000183681">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/seed/seed-config.test.ts" timestamp="2026-12-13T10:55:20.666Z" hostname="vm" tests="13" failures="0" errors="0" skipped="0" time="0.014190737">
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; returns the admin details, normalised, with the default bcrypt cost" time="0.006512106">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; uses BCRYPT_COST, the same setting the API uses" time="0.000901214">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; rejects a missing or invalid ADMIN_NAME" time="0.001030154">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; rejects a missing or invalid ADMIN_EMAIL" time="0.000541706">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; rejects a missing or invalid DATABASE_URL" time="0.000239283">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is missing" time="0.000277913">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is the .env.example placeholder" time="0.000426466">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is shorter than 12 characters" time="0.000206794">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is without an uppercase letter" time="0.00050487">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is without a lowercase letter" time="0.000325102">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is without a digit" time="0.000264366">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is longer than 72 bytes" time="0.000263495">
+        </testcase>
+        <testcase classname="tests/unit/seed/seed-config.test.ts" name="loadSeedConfig &gt; refuses an ADMIN_PASSWORD that is containing the email name" time="0.000162055">
+        </testcase>
+    </testsuite>
+</testsuites>
