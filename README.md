@@ -268,9 +268,13 @@ in my own words before submission._
 
 ### Tools
 
-- **Claude (Anthropic), in a claude.ai project.** The only AI tool used. It worked in a cloud
-  sandbox (Linux, Node, PostgreSQL, headless Chrome) and reached my project folder on my
-  Windows PC through the Claude desktop app.
+- **Claude (Anthropic), in a claude.ai project.** The main tool, used for design, test-first
+  pairing, reviews and delivery. It worked in a cloud sandbox (Linux, Node, PostgreSQL,
+  headless Chrome) and reached my project folder on my Windows PC through the Claude desktop
+  app.
+- **ChatGPT (OpenAI) and other AI models.** Used alongside Claude as a second opinion: to
+  discuss different ways of solving a problem, compare their trade-offs, and challenge the
+  design until I reached the best option.
 
 ### How I used it
 
