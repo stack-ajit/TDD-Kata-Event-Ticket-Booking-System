@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { ADMIN, API, USER, errorBody, expiredOn, loginOk, saveSession } from '../helpers/fixtures';
@@ -81,11 +81,9 @@ describe('route guards', () => {
 describe('session expiry', () => {
   it('sends the user to login with the expiry notice, then back to the same page', async () => {
     loggedInAs();
-    server.use(expiredOn('/api/bookings/me'), loginOk());
-    const { user, auth } = renderApp('/bookings');
-    expect(await heading('My bookings')).toBeInTheDocument();
-
-    await act(() => auth.current!.api.get('/api/bookings/me').catch(() => undefined));
+    // The page's own load of the bookings gets 401 (once; after logging in it works).
+    server.use(expiredOn('/api/bookings/me', { once: true }), loginOk());
+    const { user } = renderApp('/bookings');
 
     expect(await heading('Log in')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
@@ -95,6 +93,7 @@ describe('session expiry', () => {
     await logIn(user);
 
     expect(await heading('My bookings')).toBeInTheDocument();
+    expect(await screen.findByText('You have no bookings yet.')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
@@ -108,9 +107,7 @@ describe('session expiry', () => {
         }),
       ),
     );
-    const { user, auth } = renderApp('/bookings');
-    await heading('My bookings');
-    await act(() => auth.current!.api.get('/api/bookings/me').catch(() => undefined));
+    const { user } = renderApp('/bookings');
     await heading('Log in');
 
     await logIn(user);

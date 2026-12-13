@@ -32,8 +32,13 @@ export const errorBody = (code: string, message: string, details: unknown[] = []
 export const loginOk = (user: User = USER, token = 'token-user') =>
   http.post(`${API}/api/auth/login`, () => HttpResponse.json({ user, token }));
 
-/** Any GET that answers 401, as an expired token would get. */
-export const expiredOn = (path: string) =>
-  http.get(`${API}${path}`, () =>
-    HttpResponse.json(errorBody('UNAUTHENTICATED', 'Invalid or expired token.'), { status: 401 }),
+/** A GET that answers 401, as an expired token would get (only the first time with once). */
+export const expiredOn = (path: string, options: { once?: boolean } = {}) =>
+  http.get(
+    `${API}${path}`,
+    () =>
+      HttpResponse.json(errorBody('UNAUTHENTICATED', 'Invalid or expired token.'), {
+        status: 401,
+      }),
+    options,
   );
