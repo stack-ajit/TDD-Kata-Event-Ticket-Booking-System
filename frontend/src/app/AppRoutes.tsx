@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from './AppLayout';
 import { GuestOnly, RequireAdmin, RequireAuth } from '../auth/guards';
-import { NewEventPage } from '../pages/AdminEventFormPage';
+import { EditEventPage, NewEventPage } from '../pages/AdminEventFormPage';
 import { AdminEventsPage } from '../pages/AdminEventsPage';
 import { EventsPage } from '../pages/EventsPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -24,6 +24,7 @@ export function AppRoutes() {
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminEventsPage />} />
             <Route path="/admin/events/new" element={<NewEventPage />} />
+            <Route path="/admin/events/:id/edit" element={<EditEventPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
