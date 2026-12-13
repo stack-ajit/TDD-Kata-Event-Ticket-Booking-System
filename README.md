@@ -1,306 +1,223 @@
-# Event Ticket Booking System
+# 🎟️ Event Ticket Booking System
 
-A full-stack event ticket booking application built for the Incubyte TDD Kata. Customers browse
-and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
-and delete events and add seats.
+A full-stack web app where people **find events and book tickets**, and admins **manage the
+events**. Built test-first (TDD) for the Incubyte TDD Kata.
 
-> **Status: all features complete (Phases 0 to 12a); Phase 12b, final delivery, in progress.** The backend API is feature-complete and documented:
-> users can register, log in, list and search upcoming events, book tickets, see their bookings
-> and cancel them; admins can also create, edit and delete events and add seats, all behind the
-> security layer (token checks, admin-only checks, security headers, CORS, rate limiting), with
-> interactive OpenAPI docs at `/api/docs`. The React frontend has sign-up, login, logout,
-> session expiry, route guards, the event list with search and filters, booking, and My bookings
-> with cancellation, and the admin screens to create, edit and delete events and add seats. Sections marked _pending_ will be filled with real results, not placeholders.
+|              |                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------- |
+| **Status**   | Complete: every requirement in the assessment is built and tested                     |
+| **Stack**    | React + TypeScript (frontend) · Node.js + Express + TypeScript (backend) · PostgreSQL |
+| **Tests**    | 688 automated tests (500 backend, 188 frontend), about 97% code coverage              |
+| **API docs** | Swagger UI at `http://localhost:4000/api/docs` once the backend runs                  |
 
-## Tech stack
+![Upcoming events](docs/screenshots/03-events.png)
 
-| Layer    | Choice                                                                      |
-| -------- | --------------------------------------------------------------------------- |
-| Backend  | Node.js, TypeScript, Express                                                |
-| Database | PostgreSQL 16 (Docker), Prisma                                              |
-| Auth     | JWT, bcrypt password hashing                                                |
-| Frontend | React, TypeScript, Vite, Tailwind CSS                                       |
-| Testing  | Vitest, Supertest, React Testing Library, real PostgreSQL integration tests |
-| API docs | OpenAPI 3 with Swagger UI                                                   |
+## Contents
 
-## Repository layout
+1. [What you can do](#1-what-you-can-do)
+2. [Run it on your machine](#2-run-it-on-your-machine)
+3. [How it works](#3-how-it-works)
+4. [The booking rules](#4-the-booking-rules)
+5. [API at a glance](#5-api-at-a-glance)
+6. [How it was tested](#6-how-it-was-tested)
+7. [Project structure](#7-project-structure)
+8. [Screenshots](#8-screenshots)
+9. [Troubleshooting](#9-troubleshooting)
+10. [My AI Usage](#my-ai-usage)
 
-```
-backend/     Express API (src/), tests (tests/unit, tests/integration), tooling config
-frontend/    React single-page app (src/, tests/)
-docker/      Database init script (creates the test database)
-docs/        Screenshots and test reports
-prompts/     Complete, unedited AI chat history, as exported
-```
+## 1. What you can do
 
-## Running locally
+**As a customer**
 
-### Prerequisites
+- Sign up and log in.
+- See all upcoming events: name, venue, category, date and time, price (₹) and seats left.
+- Search by name or venue, and filter by category, dates and price.
+- Book tickets: choose how many, see the total, confirm.
+- See your bookings on **My bookings**, and cancel one before the event starts.
 
-- Node.js 22.12 or newer
-- Docker Desktop (for PostgreSQL)
+**As an admin** (the admin account is created by a setup command, see below)
 
-### 1. Start PostgreSQL
+- Create, edit and delete events.
+- Add more seats to an event.
+
+The app also handles the awkward cases: sold-out and already-started events can't be booked,
+two people can't buy the same last seat, an event with bookings can't be deleted, and an
+expired login sends you back to the login page with a clear message.
+[Every screen in detail →](docs/FEATURES.md)
+
+## 2. Run it on your machine
+
+**You need:** [Node.js](https://nodejs.org) 22.12 or newer, and
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) (it runs the database).
+
+**Step 1: start the database.** From the project folder:
 
 ```bash
 docker compose up -d
 ```
 
-This starts PostgreSQL 16 on port 5432 with two databases: `ticketing` for development and
-`ticketing_test` for integration tests.
-
-### 2. Backend
+**Step 2: set up and start the backend.**
 
 ```bash
 cd backend
-cp .env.example .env    # Windows cmd: copy .env.example .env, then set JWT_SECRET
-npm ci                  # also generates the Prisma client
-npm run db:deploy       # apply migrations to the development database
-npm run db:seed         # create the admin from ADMIN_* in .env (set a strong ADMIN_PASSWORD first)
-npm run db:seed:demo    # optional: six sample events, so the app has something to show
-npm test
-npm run dev             # API on http://localhost:4000
+cp .env.example .env        # Windows cmd: copy .env.example .env
 ```
 
-**Windows notes.** In cmd, use `copy .env.example .env`. Always install with `npm ci`, not
-`npm install` (on Windows, `npm install` can drop platform packages from the lock file). In
-`.env`, quote any value that contains `#` or spaces, e.g. `ADMIN_PASSWORD="Pa55#word-2026"`.
-If `npm ci` fails with `EPERM`, stop running dev servers first. Log in to the app with
-`ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env` to reach the admin pages.
+Open `backend/.env` and change two values:
 
-| Command                    | What it does                                      |
-| -------------------------- | ------------------------------------------------- |
-| `npm run dev`              | Start the API with reload (from Phase 1)          |
-| `npm run db:deploy`        | Apply all migrations to the database in `.env`    |
-| `npm run db:seed`          | Create the admin account from `ADMIN_*` in `.env` |
-| `npm run db:seed:demo`     | Add six sample events (never the test database)   |
-| `npm run db:migrate`       | Create and apply a new migration (development)    |
-| `npm run db:generate`      | Regenerate the Prisma client                      |
-| `npm test`                 | Run all tests once                                |
-| `npm run test:unit`        | Unit tests only                                   |
-| `npm run test:integration` | Integration tests against PostgreSQL              |
-| `npm run test:coverage`    | Tests with HTML coverage and a JUnit XML report   |
-| `npm run typecheck`        | TypeScript type check                             |
-| `npm run lint`             | ESLint                                            |
-| `npm run format:check`     | Prettier check                                    |
+- `JWT_SECRET`: any random text of 32+ characters. To generate one:
+  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+- `ADMIN_PASSWORD`: the admin's password (12+ characters, with uppercase, lowercase and a digit).
+  If it contains `#`, `$` or spaces, wrap it in quotes.
 
-### 3. Frontend
+Then:
 
-Start the backend first (`npm run dev` in `backend`), then in a second terminal:
+```bash
+npm ci                      # install (always npm ci, not npm install)
+npm run db:deploy           # create the tables
+npm run db:seed             # create the admin account
+npm run db:seed:demo        # optional: add 6 sample events
+npm run dev                 # API runs on http://localhost:4000
+```
+
+**Step 3: start the frontend** in a second terminal:
 
 ```bash
 cd frontend
 npm ci
-npm run dev             # http://localhost:5173
-npm test
+npm run dev                 # app runs on http://localhost:5173
 ```
 
-The app calls the API directly at `VITE_API_URL` (default `http://localhost:4000`); there is no
-dev proxy. To point it elsewhere, copy `frontend/.env.example` to `frontend/.env` and change
-the value. The backend's `CORS_ORIGIN` must allow the frontend's origin
-(`http://localhost:5173` by default). From any other origin the browser blocks the responses,
-and the login form says it cannot reach the server.
+**Step 4: use it.** Open <http://localhost:5173>.
 
-| Command                 | What it does                                    |
-| ----------------------- | ----------------------------------------------- |
-| `npm run dev`           | Start the app with hot reload on port 5173      |
-| `npm run build`         | Type check and build to `dist/`                 |
-| `npm test`              | Run all tests once (Vitest, jsdom, MSW)         |
-| `npm run test:coverage` | Tests with HTML coverage and a JUnit XML report |
-| `npm run typecheck`     | TypeScript type check                           |
-| `npm run lint`          | ESLint (including React hooks rules)            |
-| `npm run format:check`  | Prettier check                                  |
+- Log in as admin with `ADMIN_EMAIL` (default `admin@example.com`) and your `ADMIN_PASSWORD`.
+  You'll see an **Admin** link in the header.
+- Or click **Sign up** to create a normal customer account.
 
-**What works so far:**
+**Run the tests** (the database must be running):
 
-- **Sign up and log in.** Fields are checked before sending, using the same limits as the API
-  (name up to 100 characters; password at least 8 characters and at most 72 bytes). Server
-  errors appear next to the right field, or in an alert. Signing up logs you in and opens the
-  events page.
-- **Staying logged in.** The token and user are kept in `localStorage`, so a reload keeps you
-  logged in. A saved session that is malformed is discarded.
-- **Session expiry.** If any request made with your token gets `401`, the app logs you out and
-  shows "Your session has expired. Please log in again." on the login page. After you log in,
-  it takes you back to the page you were on. A wrong password at login is not treated as an
-  expired session, and old requests can't end a newer session, so there are no redirect loops.
-- **Route guards.** Logged-out visitors are sent to login. Normal users are sent from the admin
-  page to the events page. Logged-in users are sent away from login and sign-up. These guards
-  only hide screens; the API checks the token and role on every request.
-- **Layout.** A header with navigation (the Admin link only for admins), your name, Log out, and
-  a skip link for keyboard users. It wraps on small screens.
+```bash
+cd backend  && npm test     # 500 tests, including real PostgreSQL tests
+cd frontend && npm test     # 188 tests
+```
 
-- **Events.** Upcoming events in API order (soonest first), 1, 2 or 3 per row by screen size.
-  Each card shows the category, name, local date and time, venue, seats left and the price in
-  rupees (₹1,500.00, Indian digit grouping; ₹0 shows as "Free"). Badges say "Only N left" (10
-  or fewer), "Sold out" or "Started", in words as well as colour. Loading, empty and error states
-  are shown; an error has a Retry button.
-- **Search and filters.** Name, venue, category, a date range and a price range in rupees.
-  Typing sends nothing: filters apply only on **Search** or Enter. They are kept in the URL
-  (days and rupees, e.g. `/events?q=rock&max=2000`), so a link or reload shows the same results;
-  **Clear** empties the boxes and the URL. The app sends them to `/api/events/search` as paise
-  and as ISO times for the start and end of each local day. Bad amounts and reversed ranges are
-  caught before sending; if the API still rejects a search, its message is shown.
-- **Booking.** **Book** opens a dialog with the event details, a ticket count from 1 to the
-  seats left, and the total. A sold-out or started event's button is disabled and says why.
-  After booking, a confirmation links to My bookings and the seat counts reload. If someone
-  else took the seats first, the dialog stays open with the API's message ("Only 1 seat is
-  available." / "This event is sold out.") and the new count.
-- **My bookings.** Each booking's status (Confirmed / Cancelled), tickets, unit price, total,
-  and when it was booked or cancelled. **Cancel booking** appears only when the API says the
-  booking can be cancelled, and asks first: "Cancel 2 tickets for Rock Night? This cannot be
-  undone." (Keep booking has focus, so Enter is safe.)
-- **Dialogs** keep focus inside, close with Escape, and give focus back to the button that
-  opened them.
+<details>
+<summary>All npm commands</summary>
 
-- **Admin: events table** (admins only, at `/admin`). Upcoming events with code, name and
-  venue, category, local start time, price, seats left and status, plus Edit, Add seats and
-  Delete. Below 768px wide it becomes a list of cards with the same details and actions. Loading,
-  empty and error states are shown. Like the customer list, it shows upcoming events only.
-- **Admin: create and edit** (`/admin/events/new`, `/admin/events/:id/edit`). Price in rupees,
-  start time in your local time (sent as ISO with its offset, e.g. `+05:30`). The form applies
-  the API's own limits before sending (code of 3 to 32 letters, digits or hyphens; name and
-  venue up to 150 characters; a future start; price up to ₹1,00,000; 0 to 1,00,000 seats), and
-  the API's field errors (such as "Another event already uses this code.") appear beside the
-  right box. Seats are read-only when editing: use Add seats.
-- **Admin: Add seats** dialog. A whole number from 1 up to the room left under the 1,00,000
-  seat cap; the API's `SEAT_LIMIT_EXCEEDED` and `EVENT_STARTED` messages are shown in the dialog.
-- **Admin: Delete** asks "Delete Rock Night (ROCK-2099)? This cannot be undone." An event with
-  any booking can't be deleted: the API's message is shown and the event stays.
+| Where    | Command                                       | What it does                                               |
+| -------- | --------------------------------------------- | ---------------------------------------------------------- |
+| backend  | `npm run dev`                                 | Start the API with auto-reload                             |
+| backend  | `npm run db:deploy`                           | Apply database migrations                                  |
+| backend  | `npm run db:seed`                             | Create the admin account from `ADMIN_*` in `.env`          |
+| backend  | `npm run db:seed:demo`                        | Add six sample events (refuses to touch the test database) |
+| backend  | `npm run test:unit` / `test:integration`      | Run one kind of test                                       |
+| both     | `npm test`                                    | Run all tests once                                         |
+| both     | `npm run test:coverage`                       | Tests plus an HTML coverage report and JUnit XML           |
+| both     | `npm run typecheck` / `lint` / `format:check` | Code checks                                                |
+| frontend | `npm run build`                               | Production build into `dist/`                              |
 
-A contract test checks that the frontend's fixed value lists (booking statuses, event
-categories) match `backend/openapi.yaml`, so test fixtures can't drift from the real API.
+</details>
 
-**Security note.** The token in `localStorage` could be read by injected script (XSS). The app
-never inserts raw HTML, and React escapes all text it renders.
+## 3. How it works
 
-## API documentation
+```
+ Browser                      Backend (Express API)                Database
+┌──────────────┐   HTTP     ┌───────────────────────────┐        ┌────────────┐
+│ React app    │  + JWT     │ routes → validation (zod) │ Prisma │ PostgreSQL │
+│ (Vite,       │ ─────────► │ → auth check → service    │ ─────► │ users      │
+│  Tailwind)   │ ◄───────── │ → repository              │ ◄───── │ events     │
+└──────────────┘   JSON     └───────────────────────────┘        │ bookings   │
+                                                                 └────────────┘
+```
 
-With the API running, open **http://localhost:4000/api/docs** for Swagger UI. The raw
-OpenAPI 3.1 document is at `http://localhost:4000/api/docs/openapi.yaml`, and its source is
-[`backend/openapi.yaml`](backend/openapi.yaml). It describes every endpoint with its
-authentication, admin-only marker (`x-required-role: admin`), request limits, response schemas
-and every error response. To try a protected endpoint, log in, copy the `token`, and paste it
-into **Authorize**.
+- **Login:** the backend checks the password (stored only as a bcrypt hash) and returns a
+  token (JWT) that lasts 1 hour. The app sends it with every request.
+- **Every request** is checked on the server: is the token valid, and does this user's role
+  allow it? Hiding a button in the app is never the only protection.
+- **Money** is stored as whole paise (₹1,500.00 = 150000) so no rounding errors creep in. A
+  booking keeps the price at booking time, even if the event price changes later.
+- **No overselling:** seats are taken with a single database update that only succeeds if
+  enough seats are left, so two people can never get the same last seat. A test fires 10
+  requests at 3 seats and checks that exactly 3 succeed.
 
-**The docs are public on purpose.** They show the API contract (paths, fields, limits, error
-codes), not data: every real endpoint still needs its token and role. They are on by default,
-in production too. Set `DOCS_ENABLED=false` in `.env` to turn them off; then both URLs answer
-the normal `404 NOT_FOUND`. The value must be exactly `true` or `false`; anything else stops the
-server at startup.
+| Layer    | Tools                                                                  |
+| -------- | ---------------------------------------------------------------------- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query |
+| Backend  | Node.js, Express 5, TypeScript, zod (validation), jose (JWT), bcrypt   |
+| Database | PostgreSQL 16 in Docker, Prisma                                        |
+| Tests    | Vitest, Supertest, React Testing Library, MSW                          |
+| Security | helmet headers, CORS allow-list, login rate limiting                   |
 
-The docs keep the same security headers and Content-Security-Policy as every other route.
-Swagger UI loads only same-origin scripts, so no CSP exception was needed.
+## 4. The booking rules
 
-Tests keep the document honest: it must validate as OpenAPI 3.1; the routes in the YAML and in
-Express must match both ways; every error code the backend sends must be listed (and no
-others); the documented limits must equal the constants in code; `401` and `403` must happen
-exactly where the document says; and real responses across the whole booking lifecycle are
-checked against the documented schemas.
+| Rule                                     | What happens                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| Event codes are unique                   | Creating or renaming to a taken code: "Another event already uses this code." |
+| Tickets must be 1 or more, whole numbers | Refused before anything changes                                               |
+| Can't book more than the seats left      | "Only 2 seats are available." Nothing is booked                               |
+| Can't book an event that has started     | Refused; the Book button is disabled in the app                               |
+| Only the person who booked can cancel    | Anyone else, even an admin, is refused                                        |
+| Cancel only before the event starts      | Refused after the start time                                                  |
+| Cancelling returns the seats             | The seats go back to the event at once                                        |
+| A booking can't be cancelled twice       | The second attempt is refused                                                 |
+| Events with bookings can't be deleted    | The admin sees the reason; the event stays                                    |
+| At most 100,000 seats per event          | Add seats says how many more are allowed                                      |
 
-Summary of the endpoints:
+## 5. API at a glance
 
-| Method | Path                        | Body                        | Success                   |
-| ------ | --------------------------- | --------------------------- | ------------------------- |
-| GET    | `/api/health`               | none                        | 200 `{ status: "ok" }`    |
-| POST   | `/api/auth/register`        | `{ name, email, password }` | 201 `{ user, token }`     |
-| POST   | `/api/auth/login`           | `{ email, password }`       | 200 `{ user, token }`     |
-| GET    | `/api/events`               | none, any logged-in user    | 200 `{ data: [event] }`   |
-| GET    | `/api/events/search`        | query filters, any user     | 200 `{ data: [event] }`   |
-| POST   | `/api/events`               | event (see below), admin    | 201 event                 |
-| PUT    | `/api/events/:id`           | event without seats, admin  | 200 event                 |
-| DELETE | `/api/events/:id`           | none, admin                 | 204                       |
-| POST   | `/api/events/:id/book`      | `{ tickets }`, any user     | 201 booking               |
-| POST   | `/api/events/:id/add-seats` | `{ seats }`, admin          | 200 event                 |
-| GET    | `/api/bookings/me`          | none, any user              | 200 `{ data: [booking] }` |
-| POST   | `/api/bookings/:id/cancel`  | none, the booker only       | 200 booking               |
+| Method | Path                        | Who        | What it does                     |
+| ------ | --------------------------- | ---------- | -------------------------------- |
+| POST   | `/api/auth/register`        | anyone     | Create an account                |
+| POST   | `/api/auth/login`           | anyone     | Log in, get a token              |
+| GET    | `/api/events`               | logged in  | List upcoming events             |
+| GET    | `/api/events/search`        | logged in  | Search and filter events         |
+| POST   | `/api/events`               | admin      | Create an event                  |
+| PUT    | `/api/events/:id`           | admin      | Update an event                  |
+| DELETE | `/api/events/:id`           | admin      | Delete an event                  |
+| POST   | `/api/events/:id/book`      | logged in  | Book tickets: `{ "tickets": 2 }` |
+| POST   | `/api/events/:id/add-seats` | admin      | Add seats: `{ "seats": 50 }`     |
+| GET    | `/api/bookings/me`          | logged in  | My bookings                      |
+| POST   | `/api/bookings/:id/cancel`  | the booker | Cancel a booking                 |
 
-**Event body:** `{ code, name, venue, category, startsAt, priceCents, seatsAvailable }`, all
-required. `code` is 3 to 32 letters, digits or hyphens (stored uppercase, unique); `name` and
-`venue` are 1 to 150 characters; `category` is `concert`, `conference`, `sports`, `theatre` or
-`other`; `startsAt` is an ISO 8601 date-time in the future; `priceCents` is 0 to 10,000,000;
-`seatsAvailable` is 0 to 100,000. Unknown fields are rejected. Responses add `id`, `isSoldOut`
-and `hasStarted`.
+Errors always look like `{ "error": { "code": "...", "message": "...", "details": [] } }`.
+Try every endpoint in Swagger UI at <http://localhost:4000/api/docs>.
+[Full API reference: fields, limits, error codes and security →](docs/API.md)
 
-**PUT** replaces every field except `seatsAvailable`; sending seats is a 400 (seats change only
-through bookings and add-seats). Events with bookings can be rescheduled, but only to a future
-time. **DELETE** is refused with `409 EVENT_HAS_BOOKINGS` if the event has any booking,
-cancelled ones included.
+## 6. How it was tested
 
-**Listing and search** return only events starting after now, soonest first; sold-out events
-are included with `isSoldOut: true`. Search filters are all optional and combine with AND:
-`q` (part of the name) and `venue` (part of the venue), both case-insensitive with `%` and `_`
-matched literally; `category`; `from` and `to` (ISO 8601 date-times, inclusive);
-`minPrice` and `maxPrice` (whole cents, inclusive). Empty values are ignored. Unknown parameters,
-invalid values and reversed ranges are a 400. There is no pagination.
+**Test-driven development:** every feature started with a test that failed, then just enough
+code to pass it, then a clean-up. You can see this in the git history: each `test:` commit
+(the failing test, with how many failed) is followed by its `feat:` or `fix:` commit.
 
-**Booking** (`POST /api/events/:id/book`) is open to any logged-in user, admins included.
-`tickets` must be a JSON integer from 1 to 100,000; there is no other per-booking limit. Checks
-run in this order: the event exists (404), it has not started (`409 EVENT_STARTED`), and it has
-enough seats (`409 INSUFFICIENT_SEATS`, with the seats left in the message). A failed booking
-changes nothing. The response is `{ id, event: { id, code, name, startsAt }, tickets,
-unitPriceCents, totalPriceCents, status, bookedAt }`; the unit price is the event price at
-booking time and never changes afterwards. Seats are taken with one conditional `UPDATE`, so
-simultaneous requests can never book the same seat; a test fires 10 requests at 3 seats and
-expects exactly 3 bookings. If the token's account no longer exists, booking is a
-`401 UNAUTHENTICATED`.
-
-**My bookings** (`GET /api/bookings/me`) lists the caller's bookings, newest first, confirmed
-and cancelled. The user always comes from the token. Each booking adds `cancelledAt` and
-`canCancel` (true while it is confirmed and the event has not started).
-
-**Cancel** (`POST /api/bookings/:id/cancel`) is for the person who booked, admins included only
-for their own bookings. Checks run in this order: the booking exists (404), the caller owns it
-(`403 FORBIDDEN`), it is still confirmed (`409 ALREADY_CANCELLED`), and the event has not
-started (`409 EVENT_STARTED`). On success the booking is marked cancelled and its tickets go
-back to the event in the same transaction. The transaction locks the event row and then the
-booking row (the same event-first order as booking and delete), so cancelling the same booking
-twice at once returns the seats only once.
-
-**Add seats** (`POST /api/events/:id/add-seats`, admin) takes `{ seats }`, an integer from 1 to
-100,000. An event that has started is a `409 EVENT_STARTED`. The total can't pass 100,000: a
-request that would is a `409 SEAT_LIMIT_EXCEEDED` that says how many seats can still be added.
-
-Event errors: `400 VALIDATION_ERROR` (with field details, including a malformed `:id`),
-`404 NOT_FOUND`, `409 EVENT_CODE_TAKEN`, `409 EVENT_HAS_BOOKINGS`, `409 EVENT_STARTED`, `409 INSUFFICIENT_SEATS`,
-`409 SEAT_LIMIT_EXCEEDED`. Booking errors add `409 ALREADY_CANCELLED` and `403 FORBIDDEN`
-(cancelling someone else's booking).
-
-Errors always use `{ "error": { "code", "message", "details" } }`.
-
-**Request bodies** are JSON, at most 10 KB, in UTF-8. A larger body is a
-`413 PAYLOAD_TOO_LARGE`; a JSON body that declares another charset is a
-`415 UNSUPPORTED_MEDIA_TYPE`. A body that is not valid JSON is a `400 VALIDATION_ERROR`.
-
-### Security
-
-- Protected routes need `Authorization: Bearer <token>`. Tokens are HS256 JWTs
-  that expire after one hour; the signature, expiry, user id and role are all checked.
-- A missing, malformed, invalid or expired token gets `401 UNAUTHENTICATED`. A valid token
-  without the admin role on an admin route gets `403 FORBIDDEN`.
-- `/api/auth/*` is rate limited per IP: 10 requests per 15 minutes by default
-  (`AUTH_RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_WINDOW_MS`). Over the limit:
-  `429 RATE_LIMITED` with a `Retry-After` header.
-- CORS allows only `CORS_ORIGIN` (the frontend). CORS controls which websites a browser lets
-  read the API's responses; it is not authentication, so every protected route still checks
-  the token.
-- helmet adds standard security headers and removes `X-Powered-By`.
-
-## Test report
-
-Full reports from real runs are in [`docs/test-report/`](docs/test-report/SUMMARY.md): JUnit XML
-and HTML coverage for both suites.
+```bash
+git log --oneline --reverse     # read the project's story, step by step
+```
 
 | Suite    | Tests                | Statements | Branches | Functions | Lines  |
 | -------- | -------------------- | ---------- | -------- | --------- | ------ |
 | Backend  | 500 passed, 0 failed | 96.91%     | 93.90%   | 97.91%    | 97.17% |
 | Frontend | 188 passed, 0 failed | 97.89%     | 92.21%   | 98.58%    | 99.54% |
 
-Backend integration tests run against a real PostgreSQL database, including concurrency tests
-that fire parallel bookings at the last seats. Every feature was built test-first: each `feat`
-or `fix` commit follows a `test` commit whose tests failed (the commit message records how
-many).
+- **Backend tests** run against a real PostgreSQL database (a separate test database), not a
+  fake, including tests that fire parallel requests to prove there's no overselling.
+- **Frontend tests** use the real components, with the API mocked at the network level, plus
+  full journeys (log in → search → book → cancel; admin creates → customer books → delete refused → added seats reach the customer).
+- **Real-browser checks** in Chrome against the real backend at the end of each phase.
 
-## Screenshots
+The full report, with JUnit XML and clickable HTML coverage, is in
+[`docs/test-report/`](docs/test-report/SUMMARY.md).
+
+## 7. Project structure
+
+```
+backend/      Express API: src/ (code), tests/ (unit + integration), openapi.yaml
+frontend/     React app: src/ (code), tests/
+docker/       Database setup script (creates the test database)
+docs/         Screenshots, test report, API reference, feature details
+prompts/      The full AI chat history behind this project
+```
+
+## 8. Screenshots
 
 Taken in Chrome against the real backend, with the demo events (`npm run db:seed:demo`).
 
@@ -314,6 +231,17 @@ Taken in Chrome against the real backend, with the demo events (`npm run db:seed
 | ![Edit event](docs/screenshots/11-admin-edit.png) Admin: edit (seats read-only)                      | ![Add seats](docs/screenshots/12-admin-add-seats.png) Admin: add seats                    |
 | ![Delete refused](docs/screenshots/13-admin-delete-refused.png) Admin: delete refused (has bookings) | ![Phone](docs/screenshots/14-mobile-events.png) Phone: events                             |
 | ![Phone admin](docs/screenshots/15-mobile-admin.png) Phone: admin cards                              |                                                                                           |
+
+## 9. Troubleshooting
+
+| Problem                                                  | Fix                                                                                           |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `docker compose up` says it can't find the Docker engine | Open Docker Desktop and wait for "Engine running"                                             |
+| Server won't start: `JWT_SECRET` error                   | Set a random `JWT_SECRET` of 32+ characters in `backend/.env`                                 |
+| Admin login fails right after seeding                    | A `#` in `.env` starts a comment: quote the password, `ADMIN_PASSWORD="..."`, then seed again |
+| Vitest: "Cannot find native binding" (Windows)           | Delete `node_modules` and run `npm ci`, never `npm install`                                   |
+| `npm ci` fails with `EPERM`                              | Stop any running `npm run dev` first                                                          |
+| The app says it can't reach the server                   | Start the backend; `CORS_ORIGIN` in `backend/.env` must be `http://localhost:5173`            |
 
 ## My AI Usage
 
@@ -369,4 +297,4 @@ _To be rewritten by me._ AI made it practical to follow strict TDD with small co
 edge cases (concurrency, limits, accessibility) I might have skipped, and to keep thorough
 records. It did not remove the need for judgement: I made the product decisions, and the most
 useful bugs were found by running the real thing on my own machine rather than trusting a green
-sandbox. The complete, unedited chat history is in [`prompts/`](prompts/).
+sandbox. The full chat history is in [`prompts/`](prompts/): a readable log with every prompt numbered, and the raw copy. Only passwords, tokens and personal details are redacted.
