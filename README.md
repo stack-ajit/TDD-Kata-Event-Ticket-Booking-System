@@ -4,7 +4,7 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 12a complete; Phase 12b (final delivery) next.** The backend API is feature-complete and documented:
+> **Status: all features complete (Phases 0 to 12a); Phase 12b, final delivery, in progress.** The backend API is feature-complete and documented:
 > users can register, log in, list and search upcoming events, book tickets, see their bookings
 > and cancel them; admins can also create, edit and delete events and add seats, all behind the
 > security layer (token checks, admin-only checks, security headers, CORS, rate limiting), with
@@ -57,14 +57,23 @@ cp .env.example .env    # Windows cmd: copy .env.example .env, then set JWT_SECR
 npm ci                  # also generates the Prisma client
 npm run db:deploy       # apply migrations to the development database
 npm run db:seed         # create the admin from ADMIN_* in .env (set a strong ADMIN_PASSWORD first)
+npm run db:seed:demo    # optional: six sample events, so the app has something to show
 npm test
+npm run dev             # API on http://localhost:4000
 ```
+
+**Windows notes.** In cmd, use `copy .env.example .env`. Always install with `npm ci`, not
+`npm install` (on Windows, `npm install` can drop platform packages from the lock file). In
+`.env`, quote any value that contains `#` or spaces, e.g. `ADMIN_PASSWORD="Pa55#word-2026"`.
+If `npm ci` fails with `EPERM`, stop running dev servers first. Log in to the app with
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env` to reach the admin pages.
 
 | Command                    | What it does                                      |
 | -------------------------- | ------------------------------------------------- |
 | `npm run dev`              | Start the API with reload (from Phase 1)          |
 | `npm run db:deploy`        | Apply all migrations to the database in `.env`    |
 | `npm run db:seed`          | Create the admin account from `ADMIN_*` in `.env` |
+| `npm run db:seed:demo`     | Add six sample events (never the test database)   |
 | `npm run db:migrate`       | Create and apply a new migration (development)    |
 | `npm run db:generate`      | Regenerate the Prisma client                      |
 | `npm test`                 | Run all tests once                                |
@@ -278,15 +287,86 @@ Errors always use `{ "error": { "code", "message", "details" } }`.
 
 ## Test report
 
-_Pending._ Reports from real test runs will be committed to `docs/test-report/` and summarised
-here.
+Full reports from real runs are in [`docs/test-report/`](docs/test-report/SUMMARY.md): JUnit XML
+and HTML coverage for both suites.
+
+| Suite    | Tests                | Statements | Branches | Functions | Lines  |
+| -------- | -------------------- | ---------- | -------- | --------- | ------ |
+| Backend  | 500 passed, 0 failed | 96.91%     | 93.90%   | 97.91%    | 97.17% |
+| Frontend | 188 passed, 0 failed | 97.89%     | 92.21%   | 98.58%    | 99.54% |
+
+Backend integration tests run against a real PostgreSQL database, including concurrency tests
+that fire parallel bookings at the last seats. Every feature was built test-first: each `feat`
+or `fix` commit follows a `test` commit whose tests failed (the commit message records how
+many).
 
 ## Screenshots
 
-_Pending._
+Taken in Chrome against the real backend, with the demo events (`npm run db:seed:demo`).
+
+|                                                                                                      |                                                                                           |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ![Login](docs/screenshots/01-login.png) Login                                                        | ![Sign-up errors](docs/screenshots/02-register-errors.png) Sign-up with field errors      |
+| ![Events](docs/screenshots/03-events.png) Upcoming events                                            | ![Filtered events](docs/screenshots/04-events-filtered.png) Search: concerts up to ₹1,000 |
+| ![Booking dialog](docs/screenshots/05-booking-dialog.png) Booking dialog                             | ![Booked](docs/screenshots/06-booked.png) Booking confirmed                               |
+| ![My bookings](docs/screenshots/07-my-bookings.png) My bookings                                      | ![Cancel](docs/screenshots/08-cancel-confirm.png) Cancel confirmation                     |
+| ![Admin table](docs/screenshots/09-admin-table.png) Admin: events                                    | ![New event](docs/screenshots/10-admin-new-event.png) Admin: new event                    |
+| ![Edit event](docs/screenshots/11-admin-edit.png) Admin: edit (seats read-only)                      | ![Add seats](docs/screenshots/12-admin-add-seats.png) Admin: add seats                    |
+| ![Delete refused](docs/screenshots/13-admin-delete-refused.png) Admin: delete refused (has bookings) | ![Phone](docs/screenshots/14-mobile-events.png) Phone: events                             |
+| ![Phone admin](docs/screenshots/15-mobile-admin.png) Phone: admin cards                              |                                                                                           |
 
 ## My AI Usage
 
-_Pending, written as the project progresses._ This section will cover which AI tools were used,
-how each was used, and a reflection on how AI affected the workflow. The complete chat history is
-in [`prompts/`](prompts/).
+_Draft written with Claude from the project's real history; the reflection is to be rewritten
+in my own words before submission._
+
+### Tools
+
+- **Claude (Anthropic), in a claude.ai project.** The only AI tool used. It worked in a cloud
+  sandbox (Linux, Node, PostgreSQL, headless Chrome) and reached my project folder on my
+  Windows PC through the Claude desktop app.
+
+### How I used it
+
+- **Design.** I gave Claude the assessment PDF and asked it to act as architect and reviewer.
+  Together we turned the PDF into numbered requirements (labelled PDF, recommendation or
+  assumption), a schema, an API contract, edge cases and a 13-phase TDD plan. I decided the
+  open questions (for example: events need login, admins come from a seed, deleting an event
+  with bookings is refused, PUT can't change seats). The design was reviewed again before any
+  code.
+- **Test-first pairing.** For each phase I approved a short brief, then Claude wrote the failing
+  tests, ran them to show the failure, wrote the code, and ran the full suite, typecheck, lint
+  and format. Each step is a separate commit with the `Co-authored-by: Claude` trailer, so the
+  Red-Green history is visible.
+- **Verification on my machine.** Claude delivered each phase's commits to my PC; I ran
+  `npm ci`, the checks and the tests myself on Windows and reviewed before approving the next
+  phase. I push to GitHub myself.
+- **Real-browser checks.** At the end of each frontend phase Claude drove Chrome against the
+  real backend: sign-up across origins, the last-seat race with two customers, admin flows,
+  and phone layouts.
+- **Records.** Claude kept a change log and a running project narrative (decisions, problems
+  and fixes), which I used to prepare for the interview.
+
+### What went wrong, and what caught it
+
+AI-written code still needed checking, and several bugs only appeared outside the sandbox:
+
+- A test helper used `URL.pathname` as a file path, which breaks on Windows; found when I ran
+  the tests on my PC.
+- The frontend assumed booking statuses in capitals (`CONFIRMED`) while the API sends
+  `confirmed`; all tests passed because the fixtures made the same mistake. The real-browser
+  check caught it, and a contract test now compares the frontend's lists with the OpenAPI file.
+- Two files differing only in letter case (`EventForm.tsx`, `eventForm.ts`) worked on Linux and
+  broke `tsc` on Windows; a test now forbids such pairs.
+- Tests that were fast in the sandbox timed out on my slower PC.
+- A save confirmation reappeared after a page reload (it lived in browser history).
+
+Each was fixed test-first: a failing test, then the fix.
+
+### Reflection
+
+_To be rewritten by me._ AI made it practical to follow strict TDD with small commits, to cover
+edge cases (concurrency, limits, accessibility) I might have skipped, and to keep thorough
+records. It did not remove the need for judgement: I made the product decisions, and the most
+useful bugs were found by running the real thing on my own machine rather than trusting a green
+sandbox. The complete, unedited chat history is in [`prompts/`](prompts/).
