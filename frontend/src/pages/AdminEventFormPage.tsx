@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { EventForm } from '../features/admin/EventForm';
-import { EMPTY_EVENT_FORM, eventToForm } from '../features/admin/eventForm';
+import { EMPTY_EVENT_FORM, eventToForm } from '../features/admin/eventRules';
 
 /** Passed to /admin in router state, so the list can confirm what happened. */
 export interface AdminNotice {

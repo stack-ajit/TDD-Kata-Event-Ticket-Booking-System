@@ -14,7 +14,7 @@ import {
   type EventFormMode,
   type EventFormValues,
   type EventPayload,
-} from './eventForm';
+} from './eventRules';
 
 const FIELD_ORDER: (keyof EventFormValues)[] = [
   'code',

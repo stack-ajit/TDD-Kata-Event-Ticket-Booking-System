@@ -7,7 +7,7 @@ import {
   localToIso,
   serverFieldErrors,
   type EventFormValues,
-} from '../../../src/features/admin/eventForm';
+} from '../../../src/features/admin/eventRules';
 import { makeEvent } from '../../helpers/events';
 
 // Tests run in India time (UTC+05:30), set in vite.config.ts.

@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
-import { EVENT_FORM_LIMITS } from './eventForm';
+import { EVENT_FORM_LIMITS } from './eventRules';
 
 const inr = (n: number) => n.toLocaleString('en-IN');
 const seatsText = (n: number) => (n === 1 ? '1 seat' : `${inr(n)} seats`);
