@@ -173,3 +173,148 @@ describe('Creating an event', () => {
     expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled();
   });
 });
+
+describe('Editing an event', () => {
+  beforeEach(() => saveSession({ token: 'token-admin', user: ADMIN }));
+
+  const rock = () =>
+    makeEvent({
+      code: 'ROCK-2099',
+      name: 'Rock Night',
+      venue: 'NSCI Dome',
+      category: 'concert',
+      startsAt: '2099-06-15T13:00:00.000Z',
+      priceCents: 150_000,
+      seatsAvailable: 118,
+    });
+
+  it('opens from the list with every field filled in and seats read-only', async () => {
+    const event = rock();
+    server.use(http.get(`${API}/api/events`, () => HttpResponse.json({ data: [event] })));
+    const { user, location } = renderApp('/admin');
+
+    await user.click(await screen.findByRole('link', { name: 'Edit Rock Night' }));
+
+    expect(await screen.findByRole('heading', { name: 'Edit Rock Night' })).toBeInTheDocument();
+    expect(location.current).toBe(`/admin/events/${event.id}/edit`);
+    expect(field('Code')).toHaveValue('ROCK-2099');
+    expect(field('Name')).toHaveValue('Rock Night');
+    expect(field('Venue')).toHaveValue('NSCI Dome');
+    expect(field('Category')).toHaveValue('concert');
+    expect(field('Start date and time')).toHaveValue('2099-06-15T18:30');
+    expect(field('Price (₹)')).toHaveValue('1500');
+    expect(field('Seats')).toHaveValue('118');
+    expect(field('Seats')).toHaveAttribute('readonly');
+    expect(field('Seats')).toHaveAccessibleDescription(
+      "Seats can't be changed here. Use Add seats on the events list.",
+    );
+
+    await user.type(field('Seats'), '5');
+    expect(field('Seats')).toHaveValue('118');
+  });
+
+  it('saves the changes without seats and goes back to the list with a confirmation', async () => {
+    const event = rock();
+    let listed = [event];
+    let sent: unknown;
+    server.use(
+      http.get(`${API}/api/events`, () => HttpResponse.json({ data: listed })),
+      http.put(`${API}/api/events/${event.id}`, async ({ request }) => {
+        sent = await request.json();
+        const updated = { ...event, name: 'Rock Night Live', priceCents: 175_000 };
+        listed = [updated];
+        return HttpResponse.json(updated);
+      }),
+    );
+    const { user, location } = renderApp(`/admin/events/${event.id}/edit`);
+    await screen.findByRole('heading', { name: 'Edit Rock Night' });
+
+    await user.clear(field('Name'));
+    await user.type(field('Name'), 'Rock Night Live');
+    await user.clear(field('Price (₹)'));
+    await user.type(field('Price (₹)'), '1750');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Saved Rock Night Live (ROCK-2099).',
+    );
+    expect(location.current).toBe('/admin');
+    expect(sent).toEqual({
+      code: 'ROCK-2099',
+      name: 'Rock Night Live',
+      venue: 'NSCI Dome',
+      category: 'concert',
+      startsAt: '2099-06-15T18:30:00+05:30',
+      priceCents: 175_000,
+    });
+    expect(await screen.findByText('₹1,750.00')).toBeInTheDocument();
+  });
+
+  it('puts a taken code under Code', async () => {
+    const event = rock();
+    server.use(
+      http.get(`${API}/api/events`, () => HttpResponse.json({ data: [event] })),
+      http.put(`${API}/api/events/${event.id}`, () =>
+        HttpResponse.json(errorBody('EVENT_CODE_TAKEN', 'Another event already uses this code.'), {
+          status: 409,
+        }),
+      ),
+    );
+    const { user } = renderApp(`/admin/events/${event.id}/edit`);
+    await screen.findByRole('heading', { name: 'Edit Rock Night' });
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Another event already uses this code.')).toBeInTheDocument();
+    expect(field('Code')).toHaveFocus();
+  });
+
+  it('says so when the event was deleted while editing', async () => {
+    const event = rock();
+    server.use(
+      http.get(`${API}/api/events`, () => HttpResponse.json({ data: [event] })),
+      http.put(`${API}/api/events/${event.id}`, () =>
+        HttpResponse.json(errorBody('NOT_FOUND', 'Event not found.'), { status: 404 }),
+      ),
+    );
+    const { user } = renderApp(`/admin/events/${event.id}/edit`);
+    await screen.findByRole('heading', { name: 'Edit Rock Night' });
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Event not found.');
+  });
+
+  it('explains when the event is not in the upcoming list', async () => {
+    server.use(http.get(`${API}/api/events`, () => HttpResponse.json({ data: [] })));
+    renderApp('/admin/events/00000000-0000-4000-8000-999999999999/edit');
+
+    expect(
+      await screen.findByText(
+        'This event was not found. It may have been deleted or already started.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to events' })).toHaveAttribute('href', '/admin');
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('shows a loading message, then an error with Retry if the events cannot be loaded', async () => {
+    const event = rock();
+    let calls = 0;
+    server.use(
+      http.get(`${API}/api/events`, async () => {
+        calls++;
+        await delay(20);
+        return calls === 1
+          ? HttpResponse.json(errorBody('INTERNAL_ERROR', 'Something went wrong.'), { status: 500 })
+          : HttpResponse.json({ data: [event] });
+      }),
+    );
+    const { user } = renderApp(`/admin/events/${event.id}/edit`);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading event…');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong.');
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByRole('heading', { name: 'Edit Rock Night' })).toBeInTheDocument();
+  });
+});
