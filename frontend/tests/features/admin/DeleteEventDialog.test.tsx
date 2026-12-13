@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse, delay } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { EventItem } from '../../../src/api/events';
@@ -78,8 +78,10 @@ describe('Delete event dialog', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Deleted Rock Night (ROCK-2099).');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await screen.findByRole('cell', { name: /Jazz Evening/ });
-    expect(screen.queryByRole('button', { name: 'Delete Rock Night' })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Delete Rock Night' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: 'Delete Jazz Evening' })).toBeInTheDocument();
   });
 
   it('shows the server message when the event has bookings, and keeps it in the list', async () => {

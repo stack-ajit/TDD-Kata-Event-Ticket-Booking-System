@@ -7,6 +7,7 @@ import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { AddSeatsDialog } from '../features/admin/AddSeatsDialog';
 import { AdminEventList } from '../features/admin/AdminEventList';
+import { DeleteEventDialog } from '../features/admin/DeleteEventDialog';
 import type { AdminNotice } from './AdminEventFormPage';
 
 export function AdminEventsPage() {
@@ -25,6 +26,8 @@ export function AdminEventsPage() {
   const addingEvent = addingTo
     ? (events.data?.find((event) => event.id === addingTo.id) ?? addingTo)
     : null;
+
+  const [deleting, setDeleting] = useState<EventItem | null>(null);
 
   return (
     <section aria-labelledby="admin-title">
@@ -75,7 +78,10 @@ export function AdminEventsPage() {
               setActionNotice(null);
               setAddingTo(event);
             }}
-            onDelete={() => undefined}
+            onDelete={(event) => {
+              setActionNotice(null);
+              setDeleting(event);
+            }}
           />
         )}
       </div>
@@ -90,6 +96,17 @@ export function AdminEventsPage() {
             setActionNotice(
               `Added ${added.toLocaleString('en-IN')} ${added === 1 ? 'seat' : 'seats'} to ${updated.name}. ${left} ${updated.seatsAvailable === 1 ? 'seat' : 'seats'} left now.`,
             );
+          }}
+        />
+      )}
+
+      {deleting && (
+        <DeleteEventDialog
+          event={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={(gone) => {
+            setDeleting(null);
+            setActionNotice(`Deleted ${gone.name} (${gone.code}).`);
           }}
         />
       )}
