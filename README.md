@@ -23,7 +23,8 @@ events**. Built test-first (TDD) for the Incubyte TDD Kata.
 7. [Project structure](#7-project-structure)
 8. [Screenshots](#8-screenshots)
 9. [Troubleshooting](#9-troubleshooting)
-10. [My AI Usage](#my-ai-usage)
+10. [Real problems identified and corrected](#10-real-problems-identified-and-corrected)
+11. [My AI Usage](#my-ai-usage)
 
 ## 1. What you can do
 
@@ -242,6 +243,23 @@ Taken in Chrome against the real backend, with the demo events (`npm run db:seed
 | Vitest: "Cannot find native binding" (Windows)           | Delete `node_modules` and run `npm ci`, never `npm install`                                   |
 | `npm ci` fails with `EPERM`                              | Stop any running `npm run dev` first                                                          |
 | The app says it can't reach the server                   | Start the backend; `CORS_ORIGIN` in `backend/.env` must be `http://localhost:5173`            |
+
+## 10. Real problems identified and corrected
+
+Issues found during design review, testing and real-machine runs, and how each one was fixed or guarded against.
+
+| #   | Problem identified                                                    | Why it mattered                                                                                                | Correction or safeguard                                                                                                        |
+| --- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Race condition when booking the last seats**                        | Two users could read the same available-seat count and both book seats that weren't available.                 | Use an atomic conditional SQL update to reserve seats, with the booking insert in the same transaction.                        |
+| 2   | **Race conditions between booking, cancellation and event changes**   | An administrator changing or deleting an event could conflict with a booking or cancellation in progress.      | Define a consistent row-locking order: lock the event first, then the booking where needed.                                    |
+| 3   | **Integer overflow in booking totals**                                | Multiplying a maximum ticket price by the maximum ticket count could exceed PostgreSQL's `INTEGER` range.      | Use `BIGINT` for totals and cast operands to `BIGINT` before multiplication in database constraints.                           |
+| 4   | **Bcrypt password limit misunderstood as characters**                 | Bcrypt's limit concerns input bytes, not Unicode characters. Longer passwords could be handled incorrectly.    | Validate the 72-byte UTF-8 limit and reject oversized passwords rather than silently truncating them.                          |
+| 5   | **Database rules could be bypassed by application validation**        | An API might validate data correctly, but another database write path could still insert invalid values.       | Add database constraints and test them using direct SQL, checking the expected PostgreSQL error codes.                         |
+| 6   | **Event deletion could affect existing bookings**                     | Deleting an event with booking records could break booking history or relationships.                           | Use foreign-key restrictions and return `409 EVENT_HAS_BOOKINGS` when deletion is not allowed.                                 |
+| 7   | **Cancellation could be applied more than once or by the wrong user** | Duplicate cancellation could incorrectly restore inventory; users must not cancel someone else's booking.      | Enforce ownership, event-start restrictions, one-time cancellation and seat restoration through transactional logic and tests. |
+| 8   | **Duplicate event codes with different letter casing**                | Codes such as `rock-01` and `ROCK-01` could be treated as different values if normalization were inconsistent. | Normalize event codes before checking uniqueness and enforce uniqueness at the database level.                                 |
+| 9   | **Test reports were not guaranteed by a single coverage command**     | Running Vitest with coverage alone does not automatically produce the required HTML and JUnit reports.         | Configure the reporters explicitly and verify that the expected reports are actually generated.                                |
+| 10  | **A test timeout was too tight for an admin journey**                 | The journey test took around 14.5 seconds against a 15-second timeout, making intermittent failures possible.  | Increase both journey-test timeouts to 30 seconds (commit `3c99817`).                                                          |
 
 ## My AI Usage
 
