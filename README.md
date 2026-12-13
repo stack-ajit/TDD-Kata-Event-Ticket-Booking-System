@@ -4,13 +4,13 @@ A full-stack event ticket booking application built for the Incubyte TDD Kata. C
 and search upcoming events, book tickets and cancel their bookings. Administrators create, edit
 and delete events and add seats.
 
-> **Status: Phase 10 of 12 complete.** The backend API is feature-complete and documented:
+> **Status: Phase 11 of 12 complete.** The backend API is feature-complete and documented:
 > users can register, log in, list and search upcoming events, book tickets, see their bookings
 > and cancel them; admins can also create, edit and delete events and add seats, all behind the
 > security layer (token checks, admin-only checks, security headers, CORS, rate limiting), with
-> interactive OpenAPI docs at `/api/docs`. The React frontend so far has sign-up, login, logout,
-> session expiry, route guards and the app layout; the event, booking and admin screens come in
-> Phases 11 and 12. Sections marked _pending_ will be filled with real results, not placeholders.
+> interactive OpenAPI docs at `/api/docs`. The React frontend has sign-up, login, logout,
+> session expiry, route guards, the event list with search and filters, booking, and My bookings
+> with cancellation; the admin screens come in Phase 12. Sections marked _pending_ will be filled with real results, not placeholders.
 
 ## Tech stack
 
@@ -120,7 +120,33 @@ and the login form says it cannot reach the server.
 - **Layout.** A header with navigation (the Admin link only for admins), your name, Log out, and
   a skip link for keyboard users. It wraps on small screens.
 
-The events, My bookings and admin pages are placeholders until Phases 11 and 12.
+- **Events.** Upcoming events in API order (soonest first), 1, 2 or 3 per row by screen size.
+  Each card shows the category, name, local date and time, venue, seats left and the price in
+  rupees (₹1,500.00, Indian digit grouping; ₹0 shows as "Free"). Badges say "Only N left" (10
+  or fewer), "Sold out" or "Started", in words as well as colour. Loading, empty and error states
+  are shown; an error has a Retry button.
+- **Search and filters.** Name, venue, category, a date range and a price range in rupees.
+  Typing sends nothing: filters apply only on **Search** or Enter. They are kept in the URL
+  (days and rupees, e.g. `/events?q=rock&max=2000`), so a link or reload shows the same results;
+  **Clear** empties the boxes and the URL. The app sends them to `/api/events/search` as paise
+  and as ISO times for the start and end of each local day. Bad amounts and reversed ranges are
+  caught before sending; if the API still rejects a search, its message is shown.
+- **Booking.** **Book** opens a dialog with the event details, a ticket count from 1 to the
+  seats left, and the total. A sold-out or started event's button is disabled and says why.
+  After booking, a confirmation links to My bookings and the seat counts reload. If someone
+  else took the seats first, the dialog stays open with the API's message ("Only 1 seat is
+  available." / "This event is sold out.") and the new count.
+- **My bookings.** Each booking's status (Confirmed / Cancelled), tickets, unit price, total,
+  and when it was booked or cancelled. **Cancel booking** appears only when the API says the
+  booking can be cancelled, and asks first: "Cancel 2 tickets for Rock Night? This cannot be
+  undone." (Keep booking has focus, so Enter is safe.)
+- **Dialogs** keep focus inside, close with Escape, and give focus back to the button that
+  opened them.
+
+The admin page is a placeholder until Phase 12.
+
+A contract test checks that the frontend's fixed value lists (booking statuses, event
+categories) match `backend/openapi.yaml`, so test fixtures can't drift from the real API.
 
 **Security note.** The token in `localStorage` could be read by injected script (XSS). The app
 never inserts raw HTML, and React escapes all text it renders.
