@@ -135,5 +135,5 @@ describe('An admin and a customer', () => {
     const again = await screen.findByRole('article', { name: 'Indie Gig' });
     expect(within(again).getByText('10 seats left')).toBeInTheDocument();
     expect(within(again).getByRole('button', { name: 'Book tickets for Indie Gig' })).toBeEnabled();
-  });
+  }, 30_000); // A whole journey: on a slower PC this took 14.5 s of the 15 s default.
 });

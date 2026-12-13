@@ -104,5 +104,5 @@ describe('A customer journey', () => {
 
     await user.click(screen.getByRole('link', { name: 'Events' }));
     expect(await screen.findByText('5 seats left')).toBeInTheDocument();
-  });
+  }, 30_000); // A whole journey: on a slower PC this took 14.5 s of the 15 s default.
 });
